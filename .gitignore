@@ -75,7 +75,7 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
 # Rider File
-.idea/
+/.idea/
 
 # Temp Folder
 **/[Tt]emp/
