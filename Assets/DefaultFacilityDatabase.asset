@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5610e97815a1ac4bb2ee0af95d15f81, type: 3}
+  m_Name: DefaultFacilityDatabase
+  m_EditorClassIdentifier: 
+  facilityPrefabs:
+  - facilityType: ghost
+    tags:
+    - enemy
+    - spirit
+    prefab: {fileID: 1949316011024208, guid: 4d938e8e77c563f408b95e12f3b03146, type: 3}
+  - facilityType: medical_supplies
+    tags:
+    - item
+    - first_aid
+    - key
+    prefab: {fileID: 2365309957595569878, guid: 89b01cbf8140db24ca21a1c438f43b5c, type: 3}
+  - facilityType: creepy_doll
+    tags:
+    - prop
+    - puzzle_item
+    prefab: {fileID: 1622143364611700, guid: 1ecade4a1e0e6bc4f9c2fb095cb6506d, type: 3}
+  - facilityType: corridor
+    tags:
+    - hallway
+    prefab: {fileID: 1545613351524452, guid: 93d9062cf0e2ee54f955506597440c10, type: 3}
