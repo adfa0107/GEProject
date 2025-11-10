@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
-/// °³º° ½Ã¼³ GameObject ÄÄÆ÷³ÍÆ®
+/// ê°œë³„ ì‹œì„¤ GameObject ì»´í¬ë„ŒíŠ¸
 /// </summary>
 public class Facility : MonoBehaviour
 {
@@ -24,7 +24,7 @@ public class Facility : MonoBehaviour
         tags = instance.tags;
         facilityId = instance.id;
 
-        // ÅÂ±×¿¡ µû¸¥ Ãß°¡ ¼³Á¤
+        // íƒœê·¸ì— ë”°ë¥¸ ì¶”ê°€ ì„¤ì •
         if (tags.Contains("enemy"))
         {
             SetupEnemy();
@@ -41,20 +41,20 @@ public class Facility : MonoBehaviour
 
     private void SetupEnemy()
     {
-        // Collider Ãß°¡
+        // Collider ì¶”ê°€
         if (GetComponent<Collider>() == null)
         {
             GetComponent<BoxCollider>();
         }
 
-        // NavMeshAgent Ãß°¡
+        // NavMeshAgent ì¶”ê°€
         navMeshAgent = GetComponent<UnityEngine.AI.NavMeshAgent>();
         if (navMeshAgent == null)
         {
             navMeshAgent = gameObject.AddComponent<UnityEngine.AI.NavMeshAgent>();
         }
 
-        // Rigidbody Ãß°¡ (NavMeshAgent ÇÊ¿ä)
+        // Rigidbody ì¶”ê°€ (NavMeshAgent í•„ìš”)
         if (GetComponent<Rigidbody>() == null)
         {
             Rigidbody rb = gameObject.AddComponent<Rigidbody>();
@@ -66,7 +66,7 @@ public class Facility : MonoBehaviour
 
     private void SetupItem()
     {
-        // Trigger Collider Ãß°¡
+        // Trigger Collider ì¶”ê°€
         if (GetComponent<Collider>() == null)
         {
             BoxCollider collider = gameObject.AddComponent<BoxCollider>();
@@ -82,7 +82,7 @@ public class Facility : MonoBehaviour
 
     private void SetupObstacle()
     {
-        // Á¤Àû Àå¾Ö¹° ¼³Á¤
+        // ì •ì  ì¥ì• ë¬¼ ì„¤ì •
         if (GetComponent<Collider>() == null)
         {
             gameObject.AddComponent<BoxCollider>();

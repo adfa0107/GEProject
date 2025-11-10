@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// ·¹º§ÀÇ ½Ã¼³ Á¤ÀÇ ÀúÀå
+/// ë ˆë²¨ì˜ ì‹œì„¤ ì •ì˜ ì €ì¥
 /// </summary>
 [System.Serializable]
 public class FacilityDefinition

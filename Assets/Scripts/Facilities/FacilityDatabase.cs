@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
-/// ½Ã¼³ ÇÁ¸®ÆÕ µ¥ÀÌÅÍº£ÀÌ½º
+/// ì‹œì„¤ í”„ë¦¬íŒ¹ ë°ì´í„°ë² ì´ìŠ¤
 /// </summary>
 [CreateAssetMenu(fileName = "FacilityDatabase", menuName = "Game/Facility Database")]
 public class FacilityDatabase : ScriptableObject
@@ -19,12 +19,12 @@ public class FacilityDatabase : ScriptableObject
 
     public GameObject GetPrefabByType(string facilityType, List<string> tags)
     {
-        // Á¤È®È÷ ÀÏÄ¡ÇÏ´Â Å¸ÀÔ°ú ÅÂ±× Ã£±â
+        // ì •í™•íˆ ì¼ì¹˜í•˜ëŠ” íƒ€ì…ê³¼ íƒœê·¸ ì°¾ê¸°
         foreach (var entry in facilityPrefabs)
         {
             if (entry.facilityType == facilityType)
             {
-                // ÅÂ±×°¡ Æ÷ÇÔµÇ¾î ÀÖÀ¸¸é ¹İÈ¯
+                // íƒœê·¸ê°€ í¬í•¨ë˜ì–´ ìˆìœ¼ë©´ ë°˜í™˜
                 bool tagsMatch = true;
                 foreach (var tag in entry.tags)
                 {
@@ -42,7 +42,7 @@ public class FacilityDatabase : ScriptableObject
             }
         }
 
-        // Å¸ÀÔ¸¸ ÀÏÄ¡ÇÏ´Â °Í Ã£±â
+        // íƒ€ì…ë§Œ ì¼ì¹˜í•˜ëŠ” ê²ƒ ì°¾ê¸°
         foreach (var entry in facilityPrefabs)
         {
             if (entry.facilityType == facilityType && entry.prefab != null)

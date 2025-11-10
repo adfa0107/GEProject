@@ -28,7 +28,7 @@ public class LevelGenerationManager : MonoBehaviour
 
     void Awake()
     {
-        // ÀÚµ¿À¸·Î ¾À¿¡¼­ ÄÄÆ÷³ÍÆ® Ã£±â
+        // ìë™ìœ¼ë¡œ ì”¬ì—ì„œ ì»´í¬ë„ŒíŠ¸ ì°¾ê¸°
         if (geminiConnector == null)
             geminiConnector = FindObjectOfType<GeminiConnector>();
 
@@ -58,7 +58,7 @@ public class LevelGenerationManager : MonoBehaviour
 
         try
         {
-            // Step 1: Gemini API¸¦ ÅëÇÑ GLDL »ı¼º
+            // Step 1: Gemini APIë¥¼ í†µí•œ GLDL ìƒì„±
             Log($"[LevelGen] Step 1: Generating GLDL from prompt: '{userPrompt}'");
             string gldlCode = await geminiConnector.GenerateGLDL(userPrompt);
 
@@ -70,7 +70,7 @@ public class LevelGenerationManager : MonoBehaviour
 
             Log($"[LevelGen] GLDL Generated:\n{gldlCode}");
 
-            // Step 2: GLDL ÆÄ½Ì
+            // Step 2: GLDL íŒŒì‹±
             Log("[LevelGen] Step 2: Parsing GLDL constraints");
             constraints = gldlParser.ParseGLDL(gldlCode);
             Log($"[LevelGen] Parsed {constraints.Count} constraints");
@@ -81,12 +81,12 @@ public class LevelGenerationManager : MonoBehaviour
                 return;
             }
 
-            // Step 3: ÃÊ±â ·¹º§ »óÅÂ »ı¼º
+            // Step 3: ì´ˆê¸° ë ˆë²¨ ìƒíƒœ ìƒì„±
             Log("[LevelGen] Step 3: Initializing random level state");
             currentLevelState = InitializeRandomState(constraints);
             Log($"[LevelGen] Initialized {currentLevelState.facilities.Count} facilities");
 
-            // Step 4: ÃÖÀûÈ­ (Simulated Annealing)
+            // Step 4: ìµœì í™” (Simulated Annealing)
             if (enableOptimization)
             {
                 Log("[LevelGen] Step 4: Running optimization (Simulated Annealing)");
@@ -105,7 +105,7 @@ public class LevelGenerationManager : MonoBehaviour
                 Log("[LevelGen] Optimization skipped (disabled)");
             }
 
-            // Step 5: Unity ¾À¿¡ ½Ã¼³ ¹èÄ¡
+            // Step 5: Unity ì”¬ì— ì‹œì„¤ ë°°ì¹˜
             Log("[LevelGen] Step 5: Spawning facilities in Unity scene");
             facilitySpawner.SpawnFacilities(currentLevelState);
 
@@ -162,7 +162,7 @@ public class LevelGenerationManager : MonoBehaviour
         }
     }
 
-    // ÀÎ½ºÆåÅÍ Å×½ºÆ®¿ë
+    // ì¸ìŠ¤í™í„° í…ŒìŠ¤íŠ¸ìš©
     [ContextMenu("Test Generate Level")]
     void TestGenerateLevel()
     {

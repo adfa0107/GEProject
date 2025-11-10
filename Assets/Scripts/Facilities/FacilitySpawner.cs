@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using UnityEngine.AI;  // ¡ç ÀÌ ¶óÀÎ Ãß°¡ ÇÊ¼ö!
+using UnityEngine.AI;  // â† ì´ ë¼ì¸ ì¶”ê°€ í•„ìˆ˜!
 using UnityEngine;
 using Unity.AI.Navigation;
 
 /// <summary>
-/// ÃÖÀûÈ­µÈ ·¹º§À» Unity ¾À¿¡ ¹èÄ¡
+/// ìµœì í™”ëœ ë ˆë²¨ì„ Unity ì”¬ì— ë°°ì¹˜
 /// </summary>
 public class FacilitySpawner : MonoBehaviour
 {
@@ -36,18 +36,18 @@ public class FacilitySpawner : MonoBehaviour
 
         Debug.Log($"[Spawner] Spawning {levelState.facilities.Count} facilities...");
 
-        // FacilityDatabase ¾ø¾îµµ ÀÛµ¿ÇÏµµ·Ï
+        // FacilityDatabase ì—†ì–´ë„ ì‘ë™í•˜ë„ë¡
         foreach (var facility in levelState.facilities)
         {
             GameObject prefab = null;
 
-            // FacilityDatabase°¡ ÀÖÀ¸¸é »ç¿ë
+            // FacilityDatabaseê°€ ìˆìœ¼ë©´ ì‚¬ìš©
             if (facilityDatabase != null)
             {
                 prefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
             }
 
-            // ¾øÀ¸¸é ±âº» Å¥ºê »ı¼º
+            // ì—†ìœ¼ë©´ ê¸°ë³¸ íë¸Œ ìƒì„±
             if (prefab == null)
             {
                 prefab = CreateBasicFacilityPrefab(facility);
@@ -88,14 +88,14 @@ public class FacilitySpawner : MonoBehaviour
 
         foreach (var facility in levelState.facilities)
         {
-            // 1. Database¿¡¼­ Á÷Á¢ Ã£±â
+            // 1. Databaseì—ì„œ ì§ì ‘ ì°¾ê¸°
             GameObject prefab = null;
             if (facilityDatabase != null)
             {
                 prefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
             }
 
-            // 2. Ã£Áö ¸øÇßÀ¸¸é ÅÂ±× ±â¹İÀ¸·Î Ã£±â
+            // 2. ì°¾ì§€ ëª»í–ˆìœ¼ë©´ íƒœê·¸ ê¸°ë°˜ìœ¼ë¡œ ì°¾ê¸°
             if (prefab == null)
             {
                 if (facility.tags.Contains("enemy"))
@@ -106,7 +106,7 @@ public class FacilitySpawner : MonoBehaviour
                     prefab = facilityDatabase?.GetPrefabByType("obstacle", facility.tags);
             }
 
-            // 3. ±×·¡µµ ¾øÀ¸¸é ±âº» Å¥ºê
+            // 3. ê·¸ë˜ë„ ì—†ìœ¼ë©´ ê¸°ë³¸ íë¸Œ
             if (prefab == null)
             {
                 Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType}, creating basic cube");
@@ -117,7 +117,7 @@ public class FacilitySpawner : MonoBehaviour
             instance.name = $"{facility.facilityType}_{facility.id}";
             instance.transform.localScale = facility.dimensions;
 
-            // Facility ÄÄÆ÷³ÍÆ® ¼³Á¤
+            // Facility ì»´í¬ë„ŒíŠ¸ ì„¤ì •
             Facility facilityComponent = instance.GetComponent<Facility>();
             if (facilityComponent == null)
             {
@@ -131,10 +131,10 @@ public class FacilitySpawner : MonoBehaviour
 
         Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
 
-        // NavMesh Àç±¸¼º
+        // NavMesh ì¬êµ¬ì„±
         RebuildNavMesh();
 
-        // ¶óÀÌÆÃ ¼³Á¤
+        // ë¼ì´íŒ… ì„¤ì •
         if (autoSetupLighting)
         {
             SetupLighting();
@@ -144,7 +144,7 @@ public class FacilitySpawner : MonoBehaviour
 
     private GameObject CreateBasicFacilityPrefab(FacilityInstance facility)
     {
-        // Database¿¡¼­ ´Ù½Ã ÇÑ ¹ø ½Ãµµ
+        // Databaseì—ì„œ ë‹¤ì‹œ í•œ ë²ˆ ì‹œë„
         if (facilityDatabase != null)
         {
             GameObject dbPrefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
@@ -154,10 +154,10 @@ public class FacilitySpawner : MonoBehaviour
             }
         }
 
-        // µğ¹ö±×: ¿Ö ¾È Ã£¾ÆÁö´ÂÁö È®ÀÎ
+        // ë””ë²„ê·¸: ì™œ ì•ˆ ì°¾ì•„ì§€ëŠ”ì§€ í™•ì¸
         Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType} with tags {string.Join(",", facility.tags)}");
 
-        // ±×·¡µµ ¾øÀ¸¸é ±âº» Å¥ºê »ı¼º
+        // ê·¸ë˜ë„ ì—†ìœ¼ë©´ ê¸°ë³¸ íë¸Œ ìƒì„±
         GameObject basicCube = new GameObject(facility.facilityType);
 
         MeshFilter meshFilter = basicCube.AddComponent<MeshFilter>();
@@ -193,7 +193,7 @@ public class FacilitySpawner : MonoBehaviour
 
     private void RebuildNavMesh()
     {
-        // NavMeshSurface Ã£±â
+        // NavMeshSurface ì°¾ê¸°
         NavMeshSurface navMeshSurface = FindObjectOfType<NavMeshSurface>();
 
         if (navMeshSurface != null)

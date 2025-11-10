@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// TotalMetric °è»ê (³í¹® °ø½Ä)
+/// TotalMetric ê³„ì‚° (ë…¼ë¬¸ ê³µì‹)
 /// </summary>
 public class MetricCalculator : MonoBehaviour
 {
@@ -45,13 +45,13 @@ public class MetricCalculator : MonoBehaviour
         // S: Sparsity Metric
         float sparsityMetric = CalculateSparsityMetric(state);
 
-        // ÀüÃ¼ ¸ŞÆ®¸¯
+        // ì „ì²´ ë©”íŠ¸ë¦­
         float totalMetric =
             weightSpatialPenalty * spatialPenalty +
             weightClusterDegree * clusterDegree +
             weightSparsity * sparsityMetric;
 
-        // »óÅÂ¿¡ ÀúÀå
+        // ìƒíƒœì— ì €ì¥
         state.spatialPenalty = spatialPenalty;
         state.clusterDegree = clusterDegree;
         state.sparsityMetric = sparsityMetric;

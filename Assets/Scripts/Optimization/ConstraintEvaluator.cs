@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Á¦¾àÁ¶°Ç Æò°¡ ¹× Æä³ÎÆ¼ °è»ê
+/// ì œì•½ì¡°ê±´ í‰ê°€ ë° í˜ë„í‹° ê³„ì‚°
 /// </summary>
 public class ConstraintEvaluator : MonoBehaviour
 {
@@ -13,13 +13,13 @@ public class ConstraintEvaluator : MonoBehaviour
     {
         float totalPenalty = 0f;
 
-        // Overlap ¹úÁ¡
+        // Overlap ë²Œì 
         totalPenalty += CalculateOverlapPenalty(state) * weightOverlap;
 
-        // Bounds ¹úÁ¡
+        // Bounds ë²Œì 
         totalPenalty += CalculateBoundsPenalty(state) * weightBounds;
 
-        // Á¦¾àÁ¶°Ç À§¹İ ¹úÁ¡
+        // ì œì•½ì¡°ê±´ ìœ„ë°˜ ë²Œì 
         foreach (var constraint in constraints)
         {
             switch (constraint.type)

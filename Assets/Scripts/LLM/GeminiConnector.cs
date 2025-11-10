@@ -24,13 +24,13 @@ public class GeminiConnector : MonoBehaviour
 
     void Awake()
     {
-        // È¯°æº¯¼ö¿¡¼­ API Å° ·Îµå
+        // í™˜ê²½ë³€ìˆ˜ì—ì„œ API í‚¤ ë¡œë“œ
         if (string.IsNullOrEmpty(apiKey))
         {
             apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
         }
 
-        // .env ÆÄÀÏ¿¡¼­ ·Îµå
+        // .env íŒŒì¼ì—ì„œ ë¡œë“œ
         if (string.IsNullOrEmpty(apiKey))
         {
             apiKey = LoadAPIKeyFromEnvFile();
@@ -43,7 +43,7 @@ public class GeminiConnector : MonoBehaviour
     }
 
     /// <summary>
-    /// ÀÚ¿¬¾î ÇÁ·ÒÇÁÆ®·ÎºÎÅÍ GLDL ÄÚµå »ı¼º
+    /// ìì—°ì–´ í”„ë¡¬í”„íŠ¸ë¡œë¶€í„° GLDL ì½”ë“œ ìƒì„±
     /// </summary>
     public async Task<string> GenerateGLDL(string userPrompt)
     {
@@ -55,11 +55,11 @@ public class GeminiConnector : MonoBehaviour
 
         Debug.Log($"[Gemini] Generating GLDL for prompt: {userPrompt}");
 
-        // ÇÁ·ÒÇÁÆ® ±¸¼º
+        // í”„ë¡¬í”„íŠ¸ êµ¬ì„±
         string systemInstruction = BuildSystemPrompt();
         string fullPrompt = $"{systemInstruction}\n\nUser Request: {userPrompt}\n\nGenerate GLDL code:";
 
-        // API ¿äÃ» »ı¼º
+        // API ìš”ì²­ ìƒì„±
         GeminiRequest request = new GeminiRequest
         {
             contents = new List<Content>
@@ -128,7 +128,7 @@ public class GeminiConnector : MonoBehaviour
     }
 
     /// <summary>
-    /// GLDL ÄÚµå Á¤¸®
+    /// GLDL ì½”ë“œ ì •ë¦¬
     /// </summary>
     private string CleanGLDLCode(string rawCode)
     {
@@ -138,7 +138,7 @@ public class GeminiConnector : MonoBehaviour
     }
 
     /// <summary>
-    /// ½Ã½ºÅÛ ÇÁ·ÒÇÁÆ® ºôµå (PromptBuilder ¾øÀÌ)
+    /// ì‹œìŠ¤í…œ í”„ë¡¬í”„íŠ¸ ë¹Œë“œ (PromptBuilder ì—†ì´)
     /// </summary>
     private string BuildSystemPrompt()
     {
@@ -162,7 +162,7 @@ public class GeminiConnector : MonoBehaviour
     }
 
     /// <summary>
-    /// ±âº» ¾ÈÀü ¼³Á¤
+    /// ê¸°ë³¸ ì•ˆì „ ì„¤ì •
     /// </summary>
     private List<SafetySetting> GetDefaultSafetySettings()
     {
@@ -176,7 +176,7 @@ public class GeminiConnector : MonoBehaviour
     }
 
     /// <summary>
-    /// .env ÆÄÀÏ¿¡¼­ API Å° ·Îµå
+    /// .env íŒŒì¼ì—ì„œ API í‚¤ ë¡œë“œ
     /// </summary>
     private string LoadAPIKeyFromEnvFile()
     {
@@ -199,7 +199,7 @@ public class GeminiConnector : MonoBehaviour
 }
 
 // ============================================
-// Gemini API µ¥ÀÌÅÍ ±¸Á¶
+// Gemini API ë°ì´í„° êµ¬ì¡°
 // ============================================
 
 [System.Serializable]

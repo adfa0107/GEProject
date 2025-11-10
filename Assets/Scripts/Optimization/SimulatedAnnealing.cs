@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
-/// Simulated Annealing ÃÖÀûÈ­ ¾Ë°í¸®Áò
+/// Simulated Annealing ìµœì í™” ì•Œê³ ë¦¬ì¦˜
 /// </summary>
 public class SimulatedAnnealing : MonoBehaviour
 {
@@ -25,7 +25,7 @@ public class SimulatedAnnealing : MonoBehaviour
         LevelState currentState = initialState.Clone();
         LevelState bestState = currentState.Clone();
 
-        // ÃÊ±â ¸ŞÆ®¸¯ °è»ê
+        // ì´ˆê¸° ë©”íŠ¸ë¦­ ê³„ì‚°
         currentState.totalMetric = metricCalculator.CalculateTotalMetric(currentState, constraints);
         bestState.totalMetric = currentState.totalMetric;
 
@@ -38,16 +38,16 @@ public class SimulatedAnnealing : MonoBehaviour
         {
             for (int i = 0; i < iterationsPerTemperature; i++)
             {
-                // ÀÌ¿ô »óÅÂ »ı¼º
+                // ì´ì›ƒ ìƒíƒœ ìƒì„±
                 LevelState neighborState = GenerateNeighbor(currentState);
 
-                // »õ »óÅÂÀÇ ¸ŞÆ®¸¯ °è»ê
+                // ìƒˆ ìƒíƒœì˜ ë©”íŠ¸ë¦­ ê³„ì‚°
                 neighborState.totalMetric = metricCalculator.CalculateTotalMetric(neighborState, constraints);
 
-                // ¿¡³ÊÁö Â÷ÀÌ °è»ê
+                // ì—ë„ˆì§€ ì°¨ì´ ê³„ì‚°
                 float deltaE = neighborState.totalMetric - currentState.totalMetric;
 
-                // Acceptance ÆÇ´Ü
+                // Acceptance íŒë‹¨
                 bool accept = false;
                 if (deltaE < 0)
                 {
@@ -73,7 +73,7 @@ public class SimulatedAnnealing : MonoBehaviour
                 iteration++;
             }
 
-            // ¿Âµµ °¨¼Ò
+            // ì˜¨ë„ ê°ì†Œ
             temperature *= coolingRate;
 
             if (iteration % 1000 == 0)
@@ -100,7 +100,7 @@ public class SimulatedAnnealing : MonoBehaviour
 
         switch (changeType)
         {
-            case 0: // À§Ä¡ º¯°æ
+            case 0: // ìœ„ì¹˜ ë³€ê²½
                 float positionDelta = 2.0f;
                 facility.position += new Vector3(
                     Random.Range(-positionDelta, positionDelta),
@@ -111,14 +111,14 @@ public class SimulatedAnnealing : MonoBehaviour
                 facility.position = ClampToBounds(facility.position, state.levelBounds);
                 break;
 
-            case 1: // È¸Àü º¯°æ
+            case 1: // íšŒì „ ë³€ê²½
                 float rotationDelta = 30f;
                 float currentY = facility.rotation.eulerAngles.y;
                 float newY = currentY + Random.Range(-rotationDelta, rotationDelta);
                 facility.rotation = Quaternion.Euler(0, newY, 0);
                 break;
 
-            case 2: // ½Ã¼³ ±³È¯
+            case 2: // ì‹œì„¤ êµí™˜
                 if (neighbor.facilities.Count > 1)
                 {
                     int otherIndex = Random.Range(0, neighbor.facilities.Count);

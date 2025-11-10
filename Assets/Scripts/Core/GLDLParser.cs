@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 /// <summary>
-/// GLDL ÄÚµå¸¦ ÆÄ½ÌÇÏ¿© Á¦¾àÁ¶°Ç »ı¼º
+/// GLDL ì½”ë“œë¥¼ íŒŒì‹±í•˜ì—¬ ì œì•½ì¡°ê±´ ìƒì„±
 /// </summary>
 public class GLDLParser : MonoBehaviour
 {
@@ -30,7 +30,7 @@ public class GLDLParser : MonoBehaviour
         {
             string trimmedLine = line.Trim();
 
-            // ÁÖ¼® ¹× ºó ÁÙ Á¦°Å
+            // ì£¼ì„ ë° ë¹ˆ ì¤„ ì œê±°
             if (string.IsNullOrEmpty(trimmedLine) || trimmedLine.StartsWith("#"))
                 continue;
 
@@ -48,43 +48,43 @@ public class GLDLParser : MonoBehaviour
 
     private GLDLConstraint ParseLine(string line)
     {
-        // NewFacility ÆÄ½Ì
+        // NewFacility íŒŒì‹±
         if (line.Contains("NewFacility"))
             return ParseNewFacility(line);
 
-        // PredefinedFacility ÆÄ½Ì
+        // PredefinedFacility íŒŒì‹±
         if (line.Contains("PredefinedFacility"))
             return ParsePredefinedFacility(line);
 
-        // Near Á¦¾à ÆÄ½Ì
+        // Near ì œì•½ íŒŒì‹±
         if (line.StartsWith("Near"))
             return ParseNearConstraint(line);
 
-        // Far Á¦¾à ÆÄ½Ì
+        // Far ì œì•½ íŒŒì‹±
         if (line.StartsWith("Far"))
             return ParseFarConstraint(line);
 
-        // PlaceByWall Á¦¾à ÆÄ½Ì
+        // PlaceByWall ì œì•½ íŒŒì‹±
         if (line.StartsWith("PlaceByWall"))
             return ParsePlaceByWallConstraint(line);
 
-        // CanSee Á¦¾à ÆÄ½Ì
+        // CanSee ì œì•½ íŒŒì‹±
         if (line.StartsWith("CanSee"))
             return ParseCanSeeConstraint(line);
 
-        // Alignment Á¦¾à ÆÄ½Ì
+        // Alignment ì œì•½ íŒŒì‹±
         if (line.StartsWith("Alignment"))
             return ParseAlignmentConstraint(line);
 
-        // Focus Á¦¾à ÆÄ½Ì
+        // Focus ì œì•½ íŒŒì‹±
         if (line.StartsWith("Focus"))
             return ParseFocusConstraint(line);
 
-        // PlaceAroundPosition Á¦¾à ÆÄ½Ì
+        // PlaceAroundPosition ì œì•½ íŒŒì‹±
         if (line.StartsWith("PlaceAroundPosition"))
             return ParsePlaceAroundPositionConstraint(line);
 
-        // PlaceInRange Á¦¾à ÆÄ½Ì
+        // PlaceInRange ì œì•½ íŒŒì‹±
         if (line.StartsWith("PlaceInRange"))
             return ParsePlaceInRangeConstraint(line);
 
@@ -93,7 +93,7 @@ public class GLDLParser : MonoBehaviour
 
     private GLDLConstraint ParseNewFacility(string line)
     {
-        // ¿¹: zombie = NewFacility(N=3, T=['enemy'], dimensions=(1,1,2))
+        // ì˜ˆ: zombie = NewFacility(N=3, T=['enemy'], dimensions=(1,1,2))
         Match match = Regex.Match(line, @"(\w+)\s*=\s*NewFacility\(N=(\d+),\s*T=\[(.*?)\],\s*dimensions=\(([\d.,]+)\)\)");
 
         if (match.Success)
@@ -103,7 +103,7 @@ public class GLDLParser : MonoBehaviour
             string tagsStr = match.Groups[3].Value;
             string dimsStr = match.Groups[4].Value;
 
-            // ÅÂ±× ÆÄ½Ì
+            // íƒœê·¸ íŒŒì‹±
             List<string> tags = new List<string>();
             foreach (var tag in tagsStr.Split(','))
             {
@@ -112,7 +112,7 @@ public class GLDLParser : MonoBehaviour
                     tags.Add(cleanTag);
             }
 
-            // Â÷¿ø ÆÄ½Ì
+            // ì°¨ì› íŒŒì‹±
             string[] dims = dimsStr.Split(',');
             Vector3 dimensions = new Vector3(
                 float.Parse(dims[0].Trim()),
@@ -135,7 +135,7 @@ public class GLDLParser : MonoBehaviour
 
     private GLDLConstraint ParsePredefinedFacility(string line)
     {
-        // ¿¹: exit = PredefinedFacility(position=(25,0,0), rotation=(0,0,0))
+        // ì˜ˆ: exit = PredefinedFacility(position=(25,0,0), rotation=(0,0,0))
         Match match = Regex.Match(line, @"(\w+)\s*=\s*PredefinedFacility\(position=\(([\d.,\-]+)\),\s*rotation=\(([\d.,\-]+)\)\)");
 
         if (match.Success)
@@ -333,7 +333,7 @@ public class GLDLParser : MonoBehaviour
         return null;
     }
 
-    // PredefinedFacility ÇÊµå Ãß°¡
+    // PredefinedFacility í•„ë“œ ì¶”ê°€
     private bool isPredefined;
     private Vector3 predefinedPosition;
     private Vector3 predefinedRotation;

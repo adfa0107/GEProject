@@ -3,14 +3,14 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// GLDL (Game Level Description Language) Á¦¾àÁ¶°Ç Á¤ÀÇ
+/// GLDL (Game Level Description Language) ì œì•½ì¡°ê±´ ì •ì˜
 /// </summary>
 [System.Serializable]
 public class GLDLConstraint
 {
     public ConstraintType type;
     
-    // Definition °ü·Ã ÇÊµå
+    // Definition ê´€ë ¨ í•„ë“œ
     public string facilityType;
     public int facilityCount;
     public List<string> tags = new List<string>();
@@ -19,31 +19,31 @@ public class GLDLConstraint
     public Vector3 predefinedPosition = Vector3.zero;
     public Vector3 predefinedRotation = Vector3.zero;
     
-    // Relationship °ü·Ã ÇÊµå
+    // Relationship ê´€ë ¨ í•„ë“œ
     public string facility1;
     public string facility2;
     public float distance = 5f;
     public Vector3 targetPosition = Vector3.zero;
     public string axis = "x";
     
-    // Basic Constraint °ü·Ã ÇÊµå
+    // Basic Constraint ê´€ë ¨ í•„ë“œ
     public float radius = 5f;
     public Vector3 minPosition = Vector3.zero;
     public Vector3 maxPosition = Vector3.zero;
 }
 
 /// <summary>
-/// Á¦¾àÁ¶°Ç Å¸ÀÔ ¿­°ÅÇü
+/// ì œì•½ì¡°ê±´ íƒ€ì… ì—´ê±°í˜•
 /// </summary>
 public enum ConstraintType
 {
-    Definition,           // ½Ã¼³ Á¤ÀÇ
-    Near,                // °¡±îÀÌ
-    Far,                 // ¸Ö¸®
-    PlaceByWall,         // º® ±ÙÃ³
-    CanSee,              // ½Ã¾ß È®º¸
-    Alignment,           // Á¤·Ä
-    Focus,               // ÃÊÁ¡
-    PlaceAroundPosition, // À§Ä¡ ÁÖº¯
-    PlaceInRange         // ¹üÀ§ ³» ¹èÄ¡
+    Definition,           // ì‹œì„¤ ì •ì˜
+    Near,                // ê°€ê¹Œì´
+    Far,                 // ë©€ë¦¬
+    PlaceByWall,         // ë²½ ê·¼ì²˜
+    CanSee,              // ì‹œì•¼ í™•ë³´
+    Alignment,           // ì •ë ¬
+    Focus,               // ì´ˆì 
+    PlaceAroundPosition, // ìœ„ì¹˜ ì£¼ë³€
+    PlaceInRange         // ë²”ìœ„ ë‚´ ë°°ì¹˜
 }

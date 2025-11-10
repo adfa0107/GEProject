@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// GLDL Á¦¾àÁ¶°Ç °ËÁõ
+/// GLDL ì œì•½ì¡°ê±´ ê²€ì¦
 /// </summary>
 public class GLDLValidator : MonoBehaviour
 {
@@ -15,14 +15,14 @@ public class GLDLValidator : MonoBehaviour
             return false;
         }
 
-        // ÇÊ¼ö ½Ã¼³ È®ÀÎ
+        // í•„ìˆ˜ ì‹œì„¤ í™•ì¸
         if (!HasRequiredFacilities(constraints))
         {
             Debug.LogWarning("[Validator] Missing required facilities (entrance/exit)");
             return false;
         }
 
-        // Á¦¾àÁ¶°Ç ÀÏ°ü¼º È®ÀÎ
+        // ì œì•½ì¡°ê±´ ì¼ê´€ì„± í™•ì¸
         if (!HasConsistentConstraints(constraints))
         {
             Debug.LogWarning("[Validator] Inconsistent constraints detected");
@@ -44,7 +44,7 @@ public class GLDLValidator : MonoBehaviour
             }
         }
 
-        // ÃÖ¼Ò 2°³ ÀÌ»óÀÇ ½Ã¼³ ÇÊ¿ä (entrance, exit)
+        // ìµœì†Œ 2ê°œ ì´ìƒì˜ ì‹œì„¤ í•„ìš” (entrance, exit)
         return facilities.Count >= 2;
     }
 
@@ -52,7 +52,7 @@ public class GLDLValidator : MonoBehaviour
     {
         var definedFacilities = new HashSet<string>();
 
-        // Á¤ÀÇµÈ ½Ã¼³ ¼öÁı
+        // ì •ì˜ëœ ì‹œì„¤ ìˆ˜ì§‘
         foreach (var constraint in constraints)
         {
             if (constraint.type == ConstraintType.Definition)
@@ -61,7 +61,7 @@ public class GLDLValidator : MonoBehaviour
             }
         }
 
-        // Relationship Á¦¾à °ËÁõ
+        // Relationship ì œì•½ ê²€ì¦
         foreach (var constraint in constraints)
         {
             if (constraint.type == ConstraintType.Near ||

@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
-/// ÃÖÀûÈ­ ¿£Áø °ü¸®ÀÚ
+/// ìµœì í™” ì—”ì§„ ê´€ë¦¬ì
 /// </summary>
 public class OptimizationEngine : MonoBehaviour
 {
