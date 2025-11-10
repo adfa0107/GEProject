@@ -84,9 +84,9 @@ public class FacilitySpawner : MonoBehaviour
     {
         ClearLevel();
 
-        Debug.Log($"[Spawner] Spawning {levelState.facilities.Count} facilities...");
+        Debug.Log($"[Spawner] Spawning {levelState.Facilities.Count} facilities...");
 
-        foreach (var facility in levelState.facilities)
+        foreach (var facility in levelState.Facilities)
         {
             // 1. Database에서 직접 찾기
             GameObject prefab = null;

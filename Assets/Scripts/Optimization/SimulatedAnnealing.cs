@@ -1,100 +1,85 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
+using GLDL;
+using Optimization;
 
 /// <summary>
 /// Simulated Annealing 최적화 알고리즘
 /// </summary>
-public class SimulatedAnnealing : MonoBehaviour
+public class SimulatedAnnealing : OptimizationEngine
 {
     [Header("SA Parameters")]
     [SerializeField] private float initialTemperature = 1000f;
     [SerializeField] private float coolingRate = 0.995f;
     [SerializeField] private float minTemperature = 0.1f;
     [SerializeField] private int iterationsPerTemperature = 100;
+    [SerializeField] private int maxIterationsPerFrame = 200;
 
-    [SerializeField] private MetricCalculator metricCalculator;
-
-    void Awake()
+    public override IEnumerator Optimize(LevelState initialState, List<Constraint> constraints, System.Action<LevelState> onComplete)
     {
-        if (metricCalculator == null)
-            metricCalculator = FindObjectOfType<MetricCalculator>();
-    }
+        LevelState currentState = new LevelState();
+        currentState.Assign(initialState);
+        LevelState bestState = new LevelState();
+        bestState.Assign(currentState);
+        LevelState neighborState = new LevelState();
 
-    public LevelState Optimize(LevelState initialState, List<GLDLConstraint> constraints, int maxIterations)
-    {
-        LevelState currentState = initialState.Clone();
-        LevelState bestState = currentState.Clone();
-
-        // 초기 메트릭 계산
         currentState.totalMetric = metricCalculator.CalculateTotalMetric(currentState, constraints);
         bestState.totalMetric = currentState.totalMetric;
 
         float temperature = initialTemperature;
         int iteration = 0;
+        int frameIteration = 0;
 
         Debug.Log($"[SA] Starting optimization. Initial Metric: {currentState.totalMetric:F2}");
 
-        while (temperature > minTemperature && iteration < maxIterations)
+        while (temperature > minTemperature && iteration < maxOptimizationIterations)
         {
             for (int i = 0; i < iterationsPerTemperature; i++)
             {
-                // 이웃 상태 생성
-                LevelState neighborState = GenerateNeighbor(currentState);
+                if (frameIteration >= maxIterationsPerFrame)
+                {
+                    Debug.Log($"[SA] Iteration#{iteration}: Temp {temperature:F2}, Current {currentState.totalMetric:F2}, Best {bestState.totalMetric:F2}");
+                    yield return null;
+                    frameIteration = 0;
+                }
 
-                // 새 상태의 메트릭 계산
+                GenerateNeighbor(currentState, neighborState);
                 neighborState.totalMetric = metricCalculator.CalculateTotalMetric(neighborState, constraints);
 
-                // 에너지 차이 계산
                 float deltaE = neighborState.totalMetric - currentState.totalMetric;
 
-                // Acceptance 판단
-                bool accept = false;
-                if (deltaE < 0)
-                {
-                    accept = true;
-                }
-                else
-                {
-                    float acceptanceProbability = Mathf.Exp(-deltaE / temperature);
-                    accept = Random.value < acceptanceProbability;
-                }
-
-                if (accept)
+                if (deltaE < 0 || Random.value < Mathf.Exp(-deltaE / temperature))
                 {
                     currentState = neighborState;
 
                     if (currentState.totalMetric < bestState.totalMetric)
                     {
-                        bestState = currentState.Clone();
+                        bestState.Assign(currentState);
                         Debug.Log($"[SA] New best found at iteration {iteration}: {bestState.totalMetric:F2}");
                     }
                 }
 
                 iteration++;
+                frameIteration++;
             }
 
-            // 온도 감소
             temperature *= coolingRate;
-
-            if (iteration % 1000 == 0)
-            {
-                Debug.Log($"[SA] Iteration {iteration}, Temp: {temperature:F2}, Current: {currentState.totalMetric:F2}, Best: {bestState.totalMetric:F2}");
-            }
         }
 
         Debug.Log($"[SA] Optimization complete! Final Best Metric: {bestState.totalMetric:F2}");
-        return bestState;
+        onComplete?.Invoke(bestState);
     }
 
-    private LevelState GenerateNeighbor(LevelState state)
+    private void GenerateNeighbor(LevelState state, LevelState neighbor)
     {
-        LevelState neighbor = state.Clone();
+        neighbor.Assign(state);
 
-        if (neighbor.facilities.Count == 0)
-            return neighbor;
+        if (neighbor.Facilities.Count == 0)
+            return;
 
-        int facilityIndex = Random.Range(0, neighbor.facilities.Count);
-        FacilityInstance facility = neighbor.facilities[facilityIndex];
+        int facilityIndex = Random.Range(0, neighbor.Facilities.Count);
+        FacilityInstance facility = neighbor.Facilities[facilityIndex];
 
         int changeType = Random.Range(0, 3);
 
@@ -102,12 +87,7 @@ public class SimulatedAnnealing : MonoBehaviour
         {
             case 0: // 위치 변경
                 float positionDelta = 2.0f;
-                facility.position += new Vector3(
-                    Random.Range(-positionDelta, positionDelta),
-                    0,
-                    Random.Range(-positionDelta, positionDelta)
-                );
-
+                facility.position += new Vector3(Random.Range(-positionDelta, positionDelta), 0, Random.Range(-positionDelta, positionDelta));
                 facility.position = ClampToBounds(facility.position, state.levelBounds);
                 break;
 
@@ -119,20 +99,17 @@ public class SimulatedAnnealing : MonoBehaviour
                 break;
 
             case 2: // 시설 교환
-                if (neighbor.facilities.Count > 1)
+                if (neighbor.Facilities.Count > 1)
                 {
-                    int otherIndex = Random.Range(0, neighbor.facilities.Count);
+                    int otherIndex = Random.Range(0, neighbor.Facilities.Count);
                     if (otherIndex != facilityIndex)
                     {
-                        Vector3 temp = neighbor.facilities[facilityIndex].position;
-                        neighbor.facilities[facilityIndex].position = neighbor.facilities[otherIndex].position;
-                        neighbor.facilities[otherIndex].position = temp;
+                        (neighbor.Facilities[facilityIndex].position, neighbor.Facilities[otherIndex].position) 
+                            = (neighbor.Facilities[otherIndex].position, neighbor.Facilities[facilityIndex].position);
                     }
                 }
                 break;
         }
-
-        return neighbor;
     }
 
     private Vector3 ClampToBounds(Vector3 position, Vector3 bounds)
