@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Core;
+using Facilities;
 using Optimization;
 using UnityEngine;
 
@@ -17,13 +19,13 @@ namespace GLDL.Constraints
             if (parameters.TryGetValue("facility2", out var f2)) facility2 = f2;
         }
 
-        public override float CalculatePenalty(LevelStateLegacy state)
+        public override float CalculatePenalty(LevelState state)
         {
-            if (!state.FacilityDict.TryGetValue(facility1, out var facilities1))
+            if (!state.TryGetFacilities(facility1, out IReadOnlyList<FacilityGhost> facilities1))
             {
                 return 0f;
             }
-            if (!state.FacilityDict.TryGetValue(facility2, out var facilities2))
+            if (!state.TryGetFacilities(facility2, out IReadOnlyList<FacilityGhost> facilities2))
             {
                 return 0f;
             }

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Core;
+using Facilities;
 using Optimization;
 using UnityEngine;
 
@@ -15,16 +17,16 @@ namespace GLDL.Constraints
             if (parameters.TryGetValue("facility", out var fac)) facility = fac;
         }
 
-        public override float CalculatePenalty(LevelStateLegacy state)
+        public override float CalculatePenalty(LevelState state)
         {
-            if (!state.FacilityDict.TryGetValue(facility, out var facilities))
+            if (!state.TryGetFacilities(facility, out IReadOnlyList<FacilityGhost> facilities))
             {
                 return 0f;
             }
             if (facilities.Count == 0) return 0f;
 
             float penalty = 0f;
-            Vector3 bounds = state.levelBounds;
+            Vector3 bounds = state.bounds;
             float wallThreshold = 2f; // How close is "by a wall"
 
             foreach (var fac in facilities)

@@ -27,7 +27,7 @@ namespace Optimization
             foreach (var constraint in constraints)
             {
                 // 각 제약조건 객체가 자신의 페널티를 계산하도록 위임
-                totalPenalty += constraint.CalculatePenalty(state) * GetWeightForConstraint(constraint, weightNear, weightFar, weightCanSee, weightByWall);
+                //totalPenalty += constraint.CalculatePenalty(state) * GetWeightForConstraint(constraint, weightNear, weightFar, weightCanSee, weightByWall);
             }
 
             return totalPenalty;

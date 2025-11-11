@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Core;
 using GLDL.Constraints;
 using UnityEngine;
 
@@ -20,7 +21,7 @@ namespace GLDL
         /// <summary>
         /// 이 제약조건에 대한 페널티 값을 계산합니다.
         /// </summary>
-        public abstract float CalculatePenalty(LevelStateLegacy state);
+        public abstract float CalculatePenalty(LevelState state);
 
         /// <summary>
         /// GLDL 한 줄을 파싱하여 해당하는 Constraint 객체를 생성합니다.

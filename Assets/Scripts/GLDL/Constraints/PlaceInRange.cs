@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Core;
 using UnityEngine;
 
 namespace GLDL.Constraints
@@ -27,7 +28,7 @@ namespace GLDL.Constraints
             }
         }
 
-        public override float CalculatePenalty(LevelStateLegacy state)
+        public override float CalculatePenalty(LevelState state)
         {
             // This constraint is not currently evaluated for penalty.
             return 0f;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Core;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -33,7 +34,7 @@ namespace GLDL.Constraints
             }
         }
 
-        public override float CalculatePenalty(LevelStateLegacy state)
+        public override float CalculatePenalty(LevelState state)
         {
             // Definition constraints do not have a spatial penalty themselves.
             return 0f;
