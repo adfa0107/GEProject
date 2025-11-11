@@ -109,6 +109,33 @@ namespace Core
             Log("[LevelGen] ========== Level Generation Complete! ==========");
         }
 
+        private LevelState InitLevelState(List<Constraint> constraints)
+        {
+            LevelState state = new LevelState()
+            {
+                bounds = levelBounds
+            };
+            state.InitWhenNoAssign();
+
+            foreach (Constraint constraint in constraints)
+            {
+                switch (constraint)
+                {
+                    case NewFacility newFacility:
+                        state.AddNewFacility(newFacility);
+                        break;
+                    case PredefinedFacility predefinedFacility:
+                        state.AddPredefinedFacility(predefinedFacility);
+                        break;
+                    default:
+                        state.AddConstraint(constraint);
+                        break;
+                }
+            }
+            
+            return state;
+        }
+
         private LevelStateLegacy InitializeRandomState(List<Constraint> constraints)
         {
             LevelStateLegacy state = new LevelStateLegacy

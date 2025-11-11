@@ -2,21 +2,6 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 
-/// <summary>
-/// 레벨의 시설 정의 저장
-/// </summary>
-[System.Serializable]
-public class FacilityDefinition
-{
-    public string name;
-    public int count;
-    public List<string> tags = new List<string>();
-    public Vector3 dimensions;
-    public bool isPredefined;
-    public Vector3 predefinedPosition;
-    public Vector3 predefinedRotation;
-}
-
 [System.Serializable]
 public class LevelStateLegacy
 {
