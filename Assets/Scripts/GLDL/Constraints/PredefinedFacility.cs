@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace GLDL.Constraints
 {
@@ -8,13 +9,13 @@ namespace GLDL.Constraints
     [System.Serializable]
     public class PredefinedFacility : Constraint
     {
-        public string facilityName;
+        [FormerlySerializedAs("facilityName")] public string name;
         public Vector3 position = Vector3.zero;
         public Vector3 rotation = Vector3.zero;
 
         public PredefinedFacility(string name)
         {
-            facilityName = name;
+            this.name = name;
         }
 
         public override void SetParameters(Dictionary<string, string> parameters)

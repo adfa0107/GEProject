@@ -125,7 +125,7 @@ namespace Core
                         FacilityInstance facility = new FacilityInstance
                         {
                             id = state.Facilities.Count,
-                            facilityType = newFacility.facilityName,
+                            facilityType = newFacility.name,
                             position = GetRandomPositionInBounds(),
                             rotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0),
                             dimensions = newFacility.dimensions,
@@ -139,7 +139,7 @@ namespace Core
                     FacilityInstance facility = new FacilityInstance
                     {
                         id = state.Facilities.Count,
-                        facilityType = predefinedFacility.facilityName,
+                        facilityType = predefinedFacility.name,
                         position = predefinedFacility.position,
                         rotation = Quaternion.Euler(predefinedFacility.rotation),
                         dimensions = Vector3.one,
