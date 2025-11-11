@@ -23,7 +23,7 @@ namespace GLDL.Constraints
             if (parameters.TryGetValue("radius", out var radStr) && float.TryParse(radStr, out var rad)) radius = rad;
         }
 
-        public override float CalculatePenalty(LevelState state)
+        public override float CalculatePenalty(LevelStateLegacy state)
         {
             // This constraint is not currently evaluated for penalty.
             return 0f;

@@ -11,7 +11,7 @@ namespace Optimization
     /// </summary>
     public static class ConstraintEvaluator
     {
-        public static float EvaluateSpatialPenalty(LevelState state, List<Constraint> constraints,
+        public static float EvaluateSpatialPenalty(LevelStateLegacy state, List<Constraint> constraints,
             float weightOverlap, float weightBounds, float weightNear, float weightFar,
             float weightCanSee, float weightByWall)
         {
@@ -42,7 +42,7 @@ namespace Optimization
             return 0; // 다른 제약조건들은 현재 페널티 가중치가 없음
         }
 
-        private static float CalculateOverlapPenalty(LevelState state)
+        private static float CalculateOverlapPenalty(LevelStateLegacy state)
         {
             float penalty = 0f;
 
@@ -76,7 +76,7 @@ namespace Optimization
             return xOverlap * yOverlap * zOverlap;
         }
 
-        private static float CalculateBoundsPenalty(LevelState state)
+        private static float CalculateBoundsPenalty(LevelStateLegacy state)
         {
             float penalty = 0f;
             Vector3 bounds = state.levelBounds;

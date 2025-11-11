@@ -19,6 +19,6 @@ namespace Optimization
         /// <param name="initialState">초기 레벨 상태</param>
         /// <param name="constraints">GLDL 제약조건 리스트</param>
         /// <param name="onComplete">최적화 완료 시 최적화된 상태를 반환하는 콜백</param>
-        public abstract IEnumerator Optimize(LevelState initialState, List<Constraint> constraints, System.Action<LevelState> onComplete);
+        public abstract IEnumerator Optimize(LevelStateLegacy initialState, List<Constraint> constraints, System.Action<LevelStateLegacy> onComplete);
     }
 }

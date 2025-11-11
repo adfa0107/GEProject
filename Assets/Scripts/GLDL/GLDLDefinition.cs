@@ -18,7 +18,7 @@ public class FacilityDefinition
 }
 
 [System.Serializable]
-public class LevelState
+public class LevelStateLegacy
 {
     public IReadOnlyList<FacilityInstance> Facilities => _facilityList;
     public IDictionary<string, List<FacilityInstance>> FacilityDict => _facilityDict;
@@ -51,7 +51,7 @@ public class LevelState
         return _facilityList.Count;
     }
 
-    public void Assign(LevelState other)
+    public void Assign(LevelStateLegacy other)
     {
         levelBounds = other.levelBounds;
         totalMetric = other.totalMetric;

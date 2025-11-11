@@ -15,7 +15,7 @@ namespace GLDL.Constraints
             if (parameters.TryGetValue("facility2", out var f2)) facility2 = f2;
         }
 
-        public override float CalculatePenalty(LevelState state)
+        public override float CalculatePenalty(LevelStateLegacy state)
         {
             // This constraint is not currently evaluated for penalty.
             return 0f;

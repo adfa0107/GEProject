@@ -9,7 +9,7 @@ namespace GLDL
     /// <summary>
     /// GLDL (Game Level Description Language) 제약조건의 기본 클래스
     /// </summary>
-    [System.Serializable]
+    [Serializable]
     public abstract class Constraint
     {
         /// <summary>
@@ -20,7 +20,7 @@ namespace GLDL
         /// <summary>
         /// 이 제약조건에 대한 페널티 값을 계산합니다.
         /// </summary>
-        public abstract float CalculatePenalty(LevelState state);
+        public abstract float CalculatePenalty(LevelStateLegacy state);
 
         /// <summary>
         /// GLDL 한 줄을 파싱하여 해당하는 Constraint 객체를 생성합니다.

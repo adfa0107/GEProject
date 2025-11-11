@@ -28,7 +28,7 @@ namespace Core
         [Header("Debug")]
         [SerializeField] private bool showDebugLogs = true;
 
-        private LevelState currentLevelState;
+        private LevelStateLegacy currentLevelState;
         private readonly List<Constraint> _constraints = new List<Constraint>();
 
         void Awake()
@@ -89,7 +89,7 @@ namespace Core
             {
                 Log($"[LevelGen] Step 4: Running optimization ({optimizer.GetType().Name})");
 
-                LevelState optimizedState = null;
+                LevelStateLegacy optimizedState = null;
                 yield return StartCoroutine(optimizer.Optimize(currentLevelState, _constraints, result => {
                     optimizedState = result;
                 }));
@@ -109,9 +109,9 @@ namespace Core
             Log("[LevelGen] ========== Level Generation Complete! ==========");
         }
 
-        private LevelState InitializeRandomState(List<Constraint> constraints)
+        private LevelStateLegacy InitializeRandomState(List<Constraint> constraints)
         {
-            LevelState state = new LevelState
+            LevelStateLegacy state = new LevelStateLegacy
             {
                 levelBounds = levelBounds,
             };

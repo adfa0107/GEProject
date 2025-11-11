@@ -15,7 +15,7 @@ namespace GLDL.Constraints
             if (parameters.TryGetValue("facility", out var fac)) facility = fac;
         }
 
-        public override float CalculatePenalty(LevelState state)
+        public override float CalculatePenalty(LevelStateLegacy state)
         {
             if (!state.FacilityDict.TryGetValue(facility, out var facilities))
             {

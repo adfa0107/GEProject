@@ -19,7 +19,7 @@ namespace GLDL.Constraints
             if (parameters.TryGetValue("distance", out var distStr) && float.TryParse(distStr, out var dist)) distance = dist;
         }
 
-        public override float CalculatePenalty(LevelState state)
+        public override float CalculatePenalty(LevelStateLegacy state)
         {
             if (!state.FacilityDict.TryGetValue(facility1, out var facilities1))
             {

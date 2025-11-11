@@ -80,7 +80,7 @@ public class FacilitySpawner : MonoBehaviour
         }
     }
 
-    public void SpawnFacilities(LevelState levelState)
+    public void SpawnFacilities(LevelStateLegacy levelState)
     {
         ClearLevel();
 

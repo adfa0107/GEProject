@@ -32,7 +32,7 @@ namespace GLDL.Constraints
             }
         }
 
-        public override float CalculatePenalty(LevelState state)
+        public override float CalculatePenalty(LevelStateLegacy state)
         {
             // Definition constraints do not have a spatial penalty themselves.
             return 0f;

@@ -26,7 +26,7 @@ namespace Optimization
         [Header("Grid Parameters")]
         [SerializeField] private float gridResolution = 1f;
 
-        public float CalculateTotalMetric(LevelState state, List<Constraint> constraints)
+        public float CalculateTotalMetric(LevelStateLegacy state, List<Constraint> constraints)
         {
             // P: Total Spatial Penalty
             float spatialPenalty = ConstraintEvaluator.EvaluateSpatialPenalty(state, constraints,
@@ -52,7 +52,7 @@ namespace Optimization
             return totalMetric;
         }
 
-        private float CalculateClusterDegree(LevelState state)
+        private float CalculateClusterDegree(LevelStateLegacy state)
         {
             float clusterSum = 0f;
             float epsilon = 0.01f;
@@ -73,7 +73,7 @@ namespace Optimization
             return clusterSum;
         }
 
-        private float CalculateSparsityMetric(LevelState state)
+        private float CalculateSparsityMetric(LevelStateLegacy state)
         {
             List<Vector3> gridPoints = GenerateGridPoints(state.levelBounds);
 

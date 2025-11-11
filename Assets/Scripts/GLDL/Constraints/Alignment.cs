@@ -17,7 +17,7 @@ namespace GLDL.Constraints
             if (parameters.TryGetValue("axis", out var a)) axis = a;
         }
 
-        public override float CalculatePenalty(LevelState state)
+        public override float CalculatePenalty(LevelStateLegacy state)
         {
             // This constraint is not currently evaluated for penalty.
             return 0f;
