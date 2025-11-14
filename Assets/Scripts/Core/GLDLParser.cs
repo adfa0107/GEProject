@@ -25,6 +25,7 @@ public class GLDLParser : MonoBehaviour
         }
 
         string[] lines = gldlCode.Split(new[] { "\n", "\r\n" }, System.StringSplitOptions.RemoveEmptyEntries);
+        Debug.Log($"[Parser]Parsed {lines.Length} lines");
 
         foreach (string line in lines)
         {

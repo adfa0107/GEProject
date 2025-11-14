@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Diagnostics = System.Diagnostics;
 
 public class LevelGenerationManager : MonoBehaviour
 {
@@ -58,7 +59,10 @@ public class LevelGenerationManager : MonoBehaviour
 
         try
         {
+            Diagnostics.Stopwatch sw = new Diagnostics.Stopwatch();
+
             // Step 1: Gemini API를 통한 GLDL 생성
+            sw.Restart();
             Log($"[LevelGen] Step 1: Generating GLDL from prompt: '{userPrompt}'");
             string gldlCode = await geminiConnector.GenerateGLDL(userPrompt);
 
@@ -67,13 +71,18 @@ public class LevelGenerationManager : MonoBehaviour
                 Debug.LogError("[LevelGen] Failed to generate GLDL code!");
                 return;
             }
-
+            sw.Stop();
             Log($"[LevelGen] GLDL Generated:\n{gldlCode}");
+            UnityEngine.Debug.Log($"실행 시간: {sw.ElapsedMilliseconds}ms ({sw.Elapsed.TotalSeconds:F4}s)");
 
             // Step 2: GLDL 파싱
+            sw.Restart();
             Log("[LevelGen] Step 2: Parsing GLDL constraints");
             constraints = gldlParser.ParseGLDL(gldlCode);
+            
+            sw.Stop();
             Log($"[LevelGen] Parsed {constraints.Count} constraints");
+            UnityEngine.Debug.Log($"실행 시간: {sw.ElapsedMilliseconds}ms ({sw.Elapsed.TotalSeconds:F4}s)");
 
             if (constraints.Count == 0)
             {
@@ -82,23 +91,30 @@ public class LevelGenerationManager : MonoBehaviour
             }
 
             // Step 3: 초기 레벨 상태 생성
+            sw.Restart();
             Log("[LevelGen] Step 3: Initializing random level state");
-            currentLevelState = InitializeRandomState(constraints);
+            currentLevelState = InitializeRandomState(constraints.GetRange(0, 4));
+
+            sw.Stop();
             Log($"[LevelGen] Initialized {currentLevelState.facilities.Count} facilities");
+            UnityEngine.Debug.Log($"실행 시간: {sw.ElapsedMilliseconds}ms ({sw.Elapsed.TotalSeconds:F4}s)");
 
             // Step 4: 최적화 (Simulated Annealing)
             if (enableOptimization)
             {
+                sw.Restart();
                 Log("[LevelGen] Step 4: Running optimization (Simulated Annealing)");
-                float initialMetric = metricCalculator.CalculateTotalMetric(currentLevelState, constraints);
+                float initialMetric = metricCalculator.CalculateTotalMetric(currentLevelState, constraints.GetRange(4, constraints.Count-4));
                 Log($"[LevelGen] Initial Metric: {initialMetric:F2}");
 
-                currentLevelState = optimizer.Optimize(currentLevelState, constraints, maxOptimizationIterations);
+                currentLevelState = optimizer.Optimize(currentLevelState, constraints.GetRange(4, constraints.Count - 4), maxOptimizationIterations);
+                sw.Stop();
 
                 Log($"[LevelGen] Optimization Complete! Final Metric: {currentLevelState.totalMetric:F2}");
                 Log($"[LevelGen] - Spatial Penalty: {currentLevelState.spatialPenalty:F2}");
                 Log($"[LevelGen] - Cluster Degree: {currentLevelState.clusterDegree:F2}");
                 Log($"[LevelGen] - Sparsity Metric: {currentLevelState.sparsityMetric:F2}");
+                UnityEngine.Debug.Log($"실행 시간: {sw.ElapsedMilliseconds}ms ({sw.Elapsed.TotalSeconds:F4}s)");
             }
             else
             {
@@ -106,10 +122,13 @@ public class LevelGenerationManager : MonoBehaviour
             }
 
             // Step 5: Unity 씬에 시설 배치
+            sw.Restart();
             Log("[LevelGen] Step 5: Spawning facilities in Unity scene");
             facilitySpawner.SpawnFacilities(currentLevelState);
 
+            sw.Stop();
             Log("[LevelGen] ========== Level Generation Complete! ==========");
+            UnityEngine.Debug.Log($"실행 시간: {sw.ElapsedMilliseconds}ms ({sw.Elapsed.TotalSeconds:F4}s)");
         }
         catch (System.Exception ex)
         {

@@ -90,6 +90,7 @@ public class FacilitySpawner : MonoBehaviour
         {
             // 1. Database에서 직접 찾기
             GameObject prefab = null;
+            bool isCube = false;
             if (facilityDatabase != null)
             {
                 prefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
@@ -111,11 +112,15 @@ public class FacilitySpawner : MonoBehaviour
             {
                 Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType}, creating basic cube");
                 prefab = CreateBasicFacilityPrefab(facility);
+                isCube = true;
             }
 
             GameObject instance = Instantiate(prefab, facility.position, facility.rotation, levelParent);
             instance.name = $"{facility.facilityType}_{facility.id}";
-            instance.transform.localScale = facility.dimensions;
+
+            // 큐브로 대체되었을때만 스케일을 dimension으로 조절
+            if (isCube)
+                instance.transform.localScale = facility.dimensions;
 
             // Facility 컴포넌트 설정
             Facility facilityComponent = instance.GetComponent<Facility>();
@@ -158,7 +163,7 @@ public class FacilitySpawner : MonoBehaviour
         Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType} with tags {string.Join(",", facility.tags)}");
 
         // 그래도 없으면 기본 큐브 생성
-        GameObject basicCube = new GameObject(facility.facilityType);
+        GameObject basicCube = new GameObject("__basicCube");
 
         MeshFilter meshFilter = basicCube.AddComponent<MeshFilter>();
         meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");

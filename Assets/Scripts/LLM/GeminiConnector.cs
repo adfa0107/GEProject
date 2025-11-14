@@ -34,6 +34,7 @@ public class GeminiConnector : MonoBehaviour
         if (string.IsNullOrEmpty(apiKey))
         {
             apiKey = LoadAPIKeyFromEnvFile();
+            Debug.Log("API Key loaded");
         }
 
         if (string.IsNullOrEmpty(apiKey))
