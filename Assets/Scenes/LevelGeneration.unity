@@ -241,6 +241,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   facilityDatabase: {fileID: 11400000, guid: deef959f2e6965041b79966d1398e4da, type: 2}
+  basicCube: {fileID: 2365309957595569878, guid: f7150fc1ee044fa4687fb26bc80bdf89, type: 3}
   levelParent: {fileID: 1030337035}
   useObjectPooling: 0
   sceneLight: {fileID: 705507994}
@@ -289,14 +290,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4906ec3608532434c8ee80d5b683a58c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  userPrompt: Create a haunted hospital level with over 20 objects within a 50x50
-    space.
-  levelBounds: {x: 200, y: 10, z: 200}
+  userPrompt: Create a haunted hospital level.
+  levelBounds: {x: 50, y: 10, z: 50}
   llmConnector: {fileID: 11400000, guid: eff14f832adbd8641a59aca8ead536b7, type: 2}
   optimizer: {fileID: 172450824}
   facilitySpawner: {fileID: 453171114}
   enableOptimization: 1
   showDebugLogs: 1
+  enableTimeLog: 1
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -384,7 +385,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 705507993}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.40821794, y: -0.23456973, z: 0.10938166, w: 0.8754261}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

@@ -9,8 +9,14 @@ namespace LLM
 {
     public static class PromptBuilder
     {
-        public static string BuildSystemPrompt(string userRequest)
+        [Header("Prefab Database")]
+        [SerializeField] static private FacilityDatabase facilityDatabase;
+
+        public static string BuildSystemPrompt(string userRequest, FacilityDatabase facilityDatabase)
         {
+            var facilityList = facilityDatabase.GetAllFacilityTypes();
+            string facil_str = string.Join(",", facilityList);
+
             StringBuilder prompt = new StringBuilder();
 
             prompt.AppendLine("You are an AI assistant that generates Game Level Description Language (GLDL) code based on user requests.");
@@ -52,6 +58,7 @@ namespace LLM
             prompt.AppendLine("- If min_pos/max_pos are not specified for PlaceInRange, use default values (min_pos=(-10,0,-10), max_pos=(10,0,10)).");
             prompt.AppendLine("- If axis is not specified for Alignment, use default value ('x').");
             prompt.AppendLine("- If the user asks for something that cannot be expressed in GLDL, respond with an empty GLDL code block.");
+            prompt.AppendLine($"- Use only {facilityList.Count} Objects : {facil_str}");
             prompt.AppendLine();
             prompt.AppendLine("--- User Request ---");
             prompt.AppendLine(userRequest);
