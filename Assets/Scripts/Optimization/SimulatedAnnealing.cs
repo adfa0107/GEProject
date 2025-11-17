@@ -1,138 +1,115 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
+using GLDL;
+using Optimization;
 
 /// <summary>
-/// Simulated Annealing √÷¿˚»≠ æÀ∞Ì∏Æ¡Ú
+/// Simulated Annealing ÏµúÏ†ÅÌôî ÏïåÍ≥†Î¶¨Ï¶ò
 /// </summary>
-public class SimulatedAnnealing : MonoBehaviour
+public class SimulatedAnnealing : OptimizationEngine
 {
     [Header("SA Parameters")]
     [SerializeField] private float initialTemperature = 1000f;
     [SerializeField] private float coolingRate = 0.995f;
     [SerializeField] private float minTemperature = 0.1f;
     [SerializeField] private int iterationsPerTemperature = 100;
+    [SerializeField] private int maxIterationsPerFrame = 200;
 
-    [SerializeField] private MetricCalculator metricCalculator;
-
-    void Awake()
+    public override IEnumerator Optimize(LevelState initialState, List<Constraint> constraints, System.Action<LevelState> onComplete)
     {
-        if (metricCalculator == null)
-            metricCalculator = FindObjectOfType<MetricCalculator>();
-    }
+        LevelState currentState = new LevelState();
+        currentState.Assign(initialState);
+        LevelState bestState = new LevelState();
+        bestState.Assign(currentState);
+        LevelState neighborState = new LevelState();
 
-    public LevelState Optimize(LevelState initialState, List<GLDLConstraint> constraints, int maxIterations)
-    {
-        LevelState currentState = initialState.Clone();
-        LevelState bestState = currentState.Clone();
-
-        // √ ±‚ ∏ﬁ∆Æ∏Ø ∞ËªÍ
         currentState.totalMetric = metricCalculator.CalculateTotalMetric(currentState, constraints);
         bestState.totalMetric = currentState.totalMetric;
 
         float temperature = initialTemperature;
         int iteration = 0;
+        int frameIteration = 0;
 
         Debug.Log($"[SA] Starting optimization. Initial Metric: {currentState.totalMetric:F2}");
 
-        while (temperature > minTemperature && iteration < maxIterations)
+        while (temperature > minTemperature && iteration < maxOptimizationIterations)
         {
             for (int i = 0; i < iterationsPerTemperature; i++)
             {
-                // ¿ÃøÙ ªÛ≈¬ ª˝º∫
-                LevelState neighborState = GenerateNeighbor(currentState);
+                if (frameIteration >= maxIterationsPerFrame)
+                {
+                    Debug.Log($"[SA] Iteration#{iteration}: Temp {temperature:F2}, Current {currentState.totalMetric:F2}, Best {bestState.totalMetric:F2}");
+                    yield return null;
+                    frameIteration = 0;
+                }
 
-                // ªı ªÛ≈¬¿« ∏ﬁ∆Æ∏Ø ∞ËªÍ
+                GenerateNeighbor(currentState, neighborState);
                 neighborState.totalMetric = metricCalculator.CalculateTotalMetric(neighborState, constraints);
 
-                // ø°≥ ¡ˆ ¬˜¿Ã ∞ËªÍ
                 float deltaE = neighborState.totalMetric - currentState.totalMetric;
 
-                // Acceptance ∆«¥‹
-                bool accept = false;
-                if (deltaE < 0)
-                {
-                    accept = true;
-                }
-                else
-                {
-                    float acceptanceProbability = Mathf.Exp(-deltaE / temperature);
-                    accept = Random.value < acceptanceProbability;
-                }
-
-                if (accept)
+                if (deltaE < 0 || Random.value < Mathf.Exp(-deltaE / temperature))
                 {
                     currentState = neighborState;
 
                     if (currentState.totalMetric < bestState.totalMetric)
                     {
-                        bestState = currentState.Clone();
+                        bestState.Assign(currentState);
                         Debug.Log($"[SA] New best found at iteration {iteration}: {bestState.totalMetric:F2}");
                     }
                 }
 
                 iteration++;
+                frameIteration++;
             }
 
-            // ø¬µµ ∞®º“
             temperature *= coolingRate;
-
-            if (iteration % 1000 == 0)
-            {
-                Debug.Log($"[SA] Iteration {iteration}, Temp: {temperature:F2}, Current: {currentState.totalMetric:F2}, Best: {bestState.totalMetric:F2}");
-            }
         }
 
         Debug.Log($"[SA] Optimization complete! Final Best Metric: {bestState.totalMetric:F2}");
-        return bestState;
+        onComplete?.Invoke(bestState);
     }
 
-    private LevelState GenerateNeighbor(LevelState state)
+    private void GenerateNeighbor(LevelState state, LevelState neighbor)
     {
-        LevelState neighbor = state.Clone();
+        neighbor.Assign(state);
 
-        if (neighbor.facilities.Count == 0)
-            return neighbor;
+        if (neighbor.Facilities.Count == 0)
+            return;
 
-        int facilityIndex = Random.Range(0, neighbor.facilities.Count);
-        FacilityInstance facility = neighbor.facilities[facilityIndex];
+        int facilityIndex = Random.Range(0, neighbor.Facilities.Count);
+        FacilityInstance facility = neighbor.Facilities[facilityIndex];
 
         int changeType = Random.Range(0, 3);
 
         switch (changeType)
         {
-            case 0: // ¿ßƒ° ∫Ø∞Ê
+            case 0: // ÏúÑÏπò Î≥ÄÍ≤Ω
                 float positionDelta = 2.0f;
-                facility.position += new Vector3(
-                    Random.Range(-positionDelta, positionDelta),
-                    0,
-                    Random.Range(-positionDelta, positionDelta)
-                );
-
+                facility.position += new Vector3(Random.Range(-positionDelta, positionDelta), 0, Random.Range(-positionDelta, positionDelta));
                 facility.position = ClampToBounds(facility.position, state.levelBounds);
                 break;
 
-            case 1: // »∏¿¸ ∫Ø∞Ê
+            case 1: // ÌöåÏ†Ñ Î≥ÄÍ≤Ω
                 float rotationDelta = 30f;
                 float currentY = facility.rotation.eulerAngles.y;
                 float newY = currentY + Random.Range(-rotationDelta, rotationDelta);
                 facility.rotation = Quaternion.Euler(0, newY, 0);
                 break;
 
-            case 2: // Ω√º≥ ±≥»Ø
-                if (neighbor.facilities.Count > 1)
+            case 2: // ÏãúÏÑ§ ÍµêÌôò
+                if (neighbor.Facilities.Count > 1)
                 {
-                    int otherIndex = Random.Range(0, neighbor.facilities.Count);
+                    int otherIndex = Random.Range(0, neighbor.Facilities.Count);
                     if (otherIndex != facilityIndex)
                     {
-                        Vector3 temp = neighbor.facilities[facilityIndex].position;
-                        neighbor.facilities[facilityIndex].position = neighbor.facilities[otherIndex].position;
-                        neighbor.facilities[otherIndex].position = temp;
+                        (neighbor.Facilities[facilityIndex].position, neighbor.Facilities[otherIndex].position) 
+                            = (neighbor.Facilities[otherIndex].position, neighbor.Facilities[facilityIndex].position);
                     }
                 }
                 break;
         }
-
-        return neighbor;
     }
 
     private Vector3 ClampToBounds(Vector3 position, Vector3 bounds)

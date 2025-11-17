@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// ∑π∫ß¿« Ω√º≥ ¡§¿« ¿˙¿Â
+/// Î†àÎ≤®Ïùò ÏãúÏÑ§ Ï†ïÏùò Ï†ÄÏû•
 /// </summary>
 [System.Serializable]
 public class FacilityDefinition
@@ -20,30 +20,79 @@ public class FacilityDefinition
 [System.Serializable]
 public class LevelState
 {
-    public List<FacilityInstance> facilities = new List<FacilityInstance>();
+    public IReadOnlyList<FacilityInstance> Facilities => _facilityList;
+    public IDictionary<string, List<FacilityInstance>> FacilityDict => _facilityDict;
+    private List<FacilityInstance> _facilityList = new List<FacilityInstance>();
+    private Dictionary<string, List<FacilityInstance>> _facilityDict = new Dictionary<string, List<FacilityInstance>>();
     public Vector3 levelBounds;
     public float totalMetric;
     public float spatialPenalty;
     public float clusterDegree;
     public float sparsityMetric;
 
-    public LevelState Clone()
+    public void AddFacility(FacilityInstance facility)
     {
-        LevelState clone = new LevelState
+        _facilityList.Add(facility);
+        if (!_facilityDict.TryGetValue(facility.facilityType, out List<FacilityInstance> facilities))
         {
-            levelBounds = this.levelBounds,
-            totalMetric = this.totalMetric,
-            spatialPenalty = this.spatialPenalty,
-            clusterDegree = this.clusterDegree,
-            sparsityMetric = this.sparsityMetric
-        };
+            facilities = new List<FacilityInstance>();
+        }
+        facilities.Add(facility);
+    }
 
-        foreach (var facility in facilities)
+    public void DeleteFacility(FacilityInstance facility)
+    {
+        _facilityList.Remove(facility);
+        _facilityDict[facility.facilityType].Remove(facility);
+    }
+
+    public int GetFacilityCount()
+    {
+        return _facilityList.Count;
+    }
+
+    public void Assign(LevelState other)
+    {
+        levelBounds = other.levelBounds;
+        totalMetric = other.totalMetric;
+        spatialPenalty = other.spatialPenalty;
+        clusterDegree = other.clusterDegree;
+        sparsityMetric = other.sparsityMetric;
+        
+        AssignFacilitiesList(other._facilityList, _facilityList);
+
+        foreach (string key in other._facilityDict.Keys)
         {
-            clone.facilities.Add(facility.Clone());
+            if (!_facilityDict.TryGetValue(key, out List<FacilityInstance> facilities))
+            {
+                facilities = new List<FacilityInstance>();
+            }
+            
+            AssignFacilitiesList(other._facilityDict[key], facilities);
+        }
+    }
+
+    private void AssignFacilitiesList(List<FacilityInstance> self, List<FacilityInstance> other)
+    {
+        int myFacilityCount = self.Count;
+        int otherFacilityCount = other.Count;
+        
+        if (otherFacilityCount > myFacilityCount)
+        {
+            other.RemoveRange(myFacilityCount, otherFacilityCount - myFacilityCount);
+        }
+        else if (otherFacilityCount < myFacilityCount)
+        {
+            for (int i = 0; i < myFacilityCount - otherFacilityCount; i++)
+            {
+                other.Add(new FacilityInstance());
+            }
         }
 
-        return clone;
+        for (int i = 0; i < myFacilityCount; i++)
+        {
+            other[i].Assign(self[i]);
+        }
     }
 }
 
@@ -57,16 +106,13 @@ public class FacilityInstance
     public Vector3 dimensions;
     public List<string> tags = new List<string>();
 
-    public FacilityInstance Clone()
+    public void Assign(FacilityInstance other)
     {
-        return new FacilityInstance
-        {
-            id = this.id,
-            facilityType = this.facilityType,
-            position = this.position,
-            rotation = this.rotation,
-            dimensions = this.dimensions,
-            tags = new List<string>(this.tags)
-        };
+        id = other.id;
+        facilityType = other.facilityType;
+        position = other.position;
+        rotation = other.rotation;
+        dimensions = other.dimensions;
+        tags = other.tags;
     }
 }
