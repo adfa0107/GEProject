@@ -10,6 +10,7 @@ public class FacilitySpawner : MonoBehaviour
 {
     [Header("Prefab Database")]
     [SerializeField] private FacilityDatabase facilityDatabase;
+    [SerializeField] private GameObject basicCube;
 
     [Header("Spawn Settings")]
     [SerializeField] private Transform levelParent;
@@ -111,7 +112,7 @@ public class FacilitySpawner : MonoBehaviour
             if (prefab == null)
             {
                 Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType}, creating basic cube");
-                prefab = CreateBasicFacilityPrefab(facility);
+                prefab = basicCube;
                 isCube = true;
             }
 
@@ -146,7 +147,7 @@ public class FacilitySpawner : MonoBehaviour
         }
     }
 
-
+    // No Use Anymore
     private GameObject CreateBasicFacilityPrefab(FacilityInstance facility)
     {
         // Database에서 다시 한 번 시도
@@ -224,5 +225,9 @@ public class FacilitySpawner : MonoBehaviour
         sceneLight.type = LightType.Directional;
         sceneLight.intensity = 1.0f;
         sceneLight.transform.rotation = Quaternion.Euler(50, -30, 0);
+    }
+    public FacilityDatabase GetFacilityDatabase()
+    {
+        return facilityDatabase;
     }
 }
