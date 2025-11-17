@@ -67,7 +67,6 @@ namespace Core
                 yield break;
             }
             Log($"[LevelGen] GLDL Generated:\n{gldlCode}");
-            UnityEngine.Debug.Log($"���� �ð�: {sw.ElapsedMilliseconds}ms ({sw.Elapsed.TotalSeconds:F4}s)");
 
             // Step 2: Parse GLDL
             Log("[LevelGen] Step 2: Parsing GLDL constraints");
@@ -107,9 +106,7 @@ namespace Core
             Log("[LevelGen] Step 5: Spawning facilities in Unity scene");
             facilitySpawner.SpawnFacilities(currentLevelState);
 
-            sw.Stop();
             Log("[LevelGen] ========== Level Generation Complete! ==========");
-            UnityEngine.Debug.Log($"���� �ð�: {sw.ElapsedMilliseconds}ms ({sw.Elapsed.TotalSeconds:F4}s)");
         }
 
         private LevelState InitializeRandomState(List<Constraint> constraints)
