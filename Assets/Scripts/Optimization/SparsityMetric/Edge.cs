@@ -5,18 +5,18 @@ namespace Optimization.SparsityMetric
 {
     public readonly struct Edge : IEquatable<Edge>
     {
-        private readonly Vector3 _a;
-        private readonly Vector3 _b;
+        public readonly Vector3 a;
+        public readonly Vector3 b;
 
         public Edge(Vector3 a, Vector3 b)
         {
-            _a = a;
-            _b = b;
+            this.a = a;
+            this.b = b;
         }
 
         public bool Equals(Edge other)
         {
-            return _a.Equals(other._a) && _b.Equals(other._b);
+            return a.Equals(other.a) && b.Equals(other.b);
         }
 
         public override bool Equals(object obj)
@@ -26,7 +26,7 @@ namespace Optimization.SparsityMetric
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(_a, _b);
+            return HashCode.Combine(a, b);
         }
     }
 }
