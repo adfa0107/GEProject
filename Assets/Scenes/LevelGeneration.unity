@@ -167,13 +167,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d00ed1226b4ecb49aa0e4687d13d048, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  metricCalculator: {fileID: 11400000, guid: 8c7f125a86503754e9a38274d347f1f3, type: 2}
-  maxOptimizationIterations: 1000
+  metricWeight: {fileID: 11400000, guid: e331dcc0326678c4baba886efa1276fc, type: 2}
+  gridResolution: 1
+  maxOptimizationIterations: 10000
   initialTemperature: 1000
   coolingRate: 0.995
   minTemperature: 0.1
   iterationsPerTemperature: 100
-  maxIterationsPerFrame: 10
+  maxIterationsPerFrame: 300
 --- !u!1 &453171111
 GameObject:
   m_ObjectHideFlags: 0
@@ -219,15 +220,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ea34e328553f9c418828724835fc879, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  facilityType: 
-  tags:
-  - enemy
-  - item
-  - obstacle
-  - furniture
-  facilityId: 0
-  showGizmos: 1
-  gizmoColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
 --- !u!114 &453171114
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -240,11 +232,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 031f45d7ede785c44930f69b31d5fa4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  facilityDatabase: {fileID: 11400000, guid: deef959f2e6965041b79966d1398e4da, type: 2}
-  levelParent: {fileID: 1030337035}
-  useObjectPooling: 0
-  sceneLight: {fileID: 705507994}
-  autoSetupLighting: 1
 --- !u!1 &570735923
 GameObject:
   m_ObjectHideFlags: 0
@@ -291,12 +278,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   userPrompt: Create a haunted hospital level with over 60 objects within a 50x50
     space.
-  levelBounds: {x: 50, y: 10, z: 50}
+  levelBounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 25, y: 0, z: 25}
   llmConnector: {fileID: 11400000, guid: eff14f832adbd8641a59aca8ead536b7, type: 2}
   optimizer: {fileID: 172450824}
-  facilitySpawner: {fileID: 453171114}
   enableOptimization: 1
-  showDebugLogs: 1
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0

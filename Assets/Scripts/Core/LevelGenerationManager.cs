@@ -1,3 +1,5 @@
+#define LOG_GENERATE_LEVEL
+
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -13,22 +15,22 @@ namespace Core
     {
         [Header("User Input")]
         [SerializeField] private string userPrompt = @"Create a haunted hospital level with over 100 objects within a 50x50 space.";
-        [SerializeField] private Vector3 levelBounds = new Vector3(50, 10, 50);
+        [SerializeField] private Bounds levelBounds = new Bounds()
+        {
+            center = Vector3.zero,
+            size = new Vector3(1, 0, 1) * 50,
+        };
 
         [Header("References")]
         [SerializeField] private LLMConnector llmConnector;
         [SerializeField] private OptimizationEngine optimizer;
-        [SerializeField] private FacilitySpawner facilitySpawner;
+        //[SerializeField] private FacilitySpawner facilitySpawner;
 
 
         [Header("Optimization Settings")]
 
         [SerializeField] private bool enableOptimization = true;
 
-        [Header("Debug")]
-        [SerializeField] private bool showDebugLogs = true;
-
-        private LevelStateLegacy currentLevelState;
         private readonly List<Constraint> _constraints = new List<Constraint>();
 
         void Awake()
@@ -38,168 +40,116 @@ namespace Core
                 Debug.LogError("[LevelGen] LLMConnector not assigned!");
             if (optimizer == null)
                 optimizer = FindObjectOfType<OptimizationEngine>(); // Optimizer is a MonoBehaviour
-            if (facilitySpawner == null)
-                facilitySpawner = FindObjectOfType<FacilitySpawner>();
+            //if (facilitySpawner == null)
+                //facilitySpawner = FindObjectOfType<FacilitySpawner>();
 
 
             Debug.Log("[LevelGen] All references initialized.");
         }
 
-        public void GenerateLevelButton()
+        private async Task GenerateLevelButton()
         {
-            StartCoroutine(GenerateLevel());
-        }
-
-        public IEnumerator GenerateLevel()
-        {
-            Log("[LevelGen] ========== Starting Level Generation ==========");
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] ========== Starting Level Generation ==========");
+#endif
         
             // Step 1: Generate GLDL from prompt via LLM
-            Log($"[LevelGen] Step 1: Generating GLDL from prompt: '{userPrompt}'");
+#if LOG_GENERATE_LEVEL
+            Debug.Log($"[LevelGen] Step 1: Generating GLDL from prompt: '{userPrompt}'");
+#endif
         
-            Task<string> gldlTask = llmConnector.GetResponse(PromptBuilder.BuildSystemPrompt(userPrompt));
-            yield return new WaitUntil(() => gldlTask.IsCompleted);
-            string gldlCode = gldlTask.Result;
+            //Task<string> gldlTask = llmConnector.GetResponse(PromptBuilder.BuildSystemPrompt(userPrompt));
+            //string gldlCode = await gldlTask;
+            string gldlCode = @"player = PredefinedFacility|position=(0,0,0);rotation=(0,0,0)
+ghost = NewFacility|count=10;tags=['enemy','ghost','undead'];dimensions=(1,2,1)
+bed = NewFacility|count=15;tags=['furniture','hospital'];dimensions=(2,1,3)
+wheelchair = NewFacility|count=10;tags=['furniture','hospital'];dimensions=(0.8,1.2,0.8)
+medical_cart = NewFacility|count=12;tags=['equipment','hospital'];dimensions=(1,1.5,0.7)
+cabinet = NewFacility|count=8;tags=['furniture','cover'];dimensions=(1.5,2,0.8)
+pillar = NewFacility|count=5;tags=['structure','cover'];dimensions=(1,3,1)
+PlaceInRange|facility=ghost;minPosition=(-25,0,-25);maxPosition=(25,5,25)
+PlaceInRange|facility=bed;minPosition=(-25,0,-25);maxPosition=(25,5,25)
+PlaceInRange|facility=wheelchair;minPosition=(-25,0,-25);maxPosition=(25,5,25)
+PlaceInRange|facility=medical_cart;minPosition=(-25,0,-25);maxPosition=(25,5,25)";
 
             if (string.IsNullOrEmpty(gldlCode))
             {
+#if LOG_GENERATE_LEVEL
                 Debug.LogError("[LevelGen] Failed to generate GLDL code!");
-                yield break;
+#endif
+                return;
             }
-            Log($"[LevelGen] GLDL Generated:\n{gldlCode}");
+#if LOG_GENERATE_LEVEL
+            Debug.Log($"[LevelGen] GLDL Generated:\n{gldlCode}");
+#endif
 
             // Step 2: Parse GLDL
-            Log("[LevelGen] Step 2: Parsing GLDL constraints");
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] Step 2: Parsing GLDL constraints");
+#endif
             Parser.Parse(gldlCode, _constraints);
-            Log($"[LevelGen] Parsed {_constraints.Count} constraints");
+#if LOG_GENERATE_LEVEL
+            Debug.Log($"[LevelGen] Parsed {_constraints.Count} constraints");
+#endif
 
             if (_constraints.Count == 0)
             {
+#if LOG_GENERATE_LEVEL
                 Debug.LogWarning("[LevelGen] No valid constraints parsed!");
-                yield break;
+#endif
+                return;
             }
 
             // Step 3: Create initial level state
-            Log("[LevelGen] Step 3: Initializing random level state");
-            currentLevelState = InitializeRandomState(_constraints);
-            Log($"[LevelGen] Initialized {currentLevelState.Facilities.Count} facilities");
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] Step 3: Initializing random level state");
+#endif
 
+            StartCoroutine(GenerateLevel());
+        }
+
+        private IEnumerator GenerateLevel()
+        {
+            LevelState state = optimizer.GetLevelState(levelBounds, _constraints);
+            LevelStateMemory bestState = new LevelStateMemory();
+            
+            bestState.Update(state);
+            
             // Step 4: Optimize
             if (enableOptimization)
             {
-                Log($"[LevelGen] Step 4: Running optimization ({optimizer.GetType().Name})");
-
-                LevelStateLegacy optimizedState = null;
-                yield return StartCoroutine(optimizer.Optimize(currentLevelState, _constraints, result => {
-                    optimizedState = result;
-                }));
-                currentLevelState = optimizedState;
-
-                Log($"[LevelGen] Optimization Complete! Final Metric: {currentLevelState.totalMetric:F2}");
+#if LOG_GENERATE_LEVEL
+                Debug.Log($"[LevelGen] Step 4: Running optimization ({optimizer.GetType().Name})");
+#endif
+                
+                yield return StartCoroutine(optimizer.Optimize(state, bestState));
+                
+#if LOG_GENERATE_LEVEL
+                Debug.Log($"[LevelGen] Optimization Complete! Final Metric: {bestState.TotalMetric:F2}");
+#endif
             }
             else
             {
-                Log("[LevelGen] Optimization skipped (disabled)");
+#if LOG_GENERATE_LEVEL
+                Debug.Log("[LevelGen] Optimization skipped (disabled)");
+#endif
             }
 
             // Step 5: Spawn facilities in Unity scene
-            Log("[LevelGen] Step 5: Spawning facilities in Unity scene");
-            facilitySpawner.SpawnFacilities(currentLevelState);
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] Step 5: Spawning facilities in Unity scene");
+#endif
+            //facilitySpawner.SpawnFacilities(currentLevelState);
 
-            Log("[LevelGen] ========== Level Generation Complete! ==========");
-        }
-
-        private LevelState InitLevelState(List<Constraint> constraints)
-        {
-            LevelState state = new LevelState()
-            {
-                bounds = levelBounds
-            };
-            state.InitWhenNoAssign();
-
-            foreach (Constraint constraint in constraints)
-            {
-                switch (constraint)
-                {
-                    case NewFacility newFacility:
-                        state.AddNewFacility(newFacility);
-                        break;
-                    case PredefinedFacility predefinedFacility:
-                        state.AddPredefinedFacility(predefinedFacility);
-                        break;
-                    default:
-                        state.AddConstraint(constraint);
-                        break;
-                }
-            }
-            
-            return state;
-        }
-
-        private LevelStateLegacy InitializeRandomState(List<Constraint> constraints)
-        {
-            LevelStateLegacy state = new LevelStateLegacy
-            {
-                levelBounds = levelBounds,
-            };
-
-            foreach (var constraint in constraints)
-            {
-                if (constraint is NewFacility newFacility)
-                {
-                    for (int i = 0; i < newFacility.count; i++)
-                    {
-                        FacilityInstance facility = new FacilityInstance
-                        {
-                            id = state.Facilities.Count,
-                            facilityType = newFacility.name,
-                            position = GetRandomPositionInBounds(),
-                            rotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0),
-                            dimensions = newFacility.dimensions,
-                            tags = newFacility.tags
-                        };
-                        state.AddFacility(facility);
-                    }
-                }
-                else if (constraint is PredefinedFacility predefinedFacility)
-                {
-                    FacilityInstance facility = new FacilityInstance
-                    {
-                        id = state.Facilities.Count,
-                        facilityType = predefinedFacility.name,
-                        position = predefinedFacility.position,
-                        rotation = Quaternion.Euler(predefinedFacility.rotation),
-                        dimensions = Vector3.one,
-                        tags = new List<string>()
-                    };
-                    state.AddFacility(facility);
-                }
-            }
-
-            return state;
-        }
-
-        private Vector3 GetRandomPositionInBounds()
-        {
-            return new Vector3(
-                Random.Range(-levelBounds.x / 2, levelBounds.x / 2),
-                0,
-                Random.Range(-levelBounds.z / 2, levelBounds.z / 2)
-            );
-        }
-
-        private void Log(string message)
-        {
-            if (showDebugLogs)
-            {
-                Debug.Log(message);
-            }
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] ========== Level Generation Complete! ==========");
+#endif
         }
 
         [ContextMenu("Test Generate Level")]
         void TestGenerateLevel()
         {
-            GenerateLevelButton();
+            _ = GenerateLevelButton();
         }
     }
 }

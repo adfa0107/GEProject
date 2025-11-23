@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Core;
 using GLDL.Constraints;
+using Optimization;
 using UnityEngine;
 
 namespace GLDL

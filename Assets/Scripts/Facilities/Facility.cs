@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
-
+using Facilities;
+/*
 /// <summary>
 /// 개별 시설 GameObject 컴포넌트
 /// </summary>
@@ -18,7 +19,7 @@ public class Facility : MonoBehaviour
     private Collider facilityCollider;
     private UnityEngine.AI.NavMeshAgent navMeshAgent;
 
-    public void Initialize(FacilityInstance instance)
+    public void Initialize(FacilityGhost instance)
     {
         facilityType = instance.facilityType;
         tags = instance.tags;
@@ -100,3 +101,4 @@ public class Facility : MonoBehaviour
         Gizmos.DrawWireCube(transform.position, transform.localScale);
     }
 }
+*/

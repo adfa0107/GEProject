@@ -21,11 +21,11 @@ namespace GLDL.Constraints
 
         public override float CalculatePenalty(LevelState state)
         {
-            if (!state.TryGetFacilities(facility1, out IReadOnlyList<FacilityGhost> facilities1))
+            if (!state.FacilityGhostManager.TryGetGhostsByName(facility1, out IReadOnlyList<FacilityGhost> facilities1))
             {
                 return 0f;
             }
-            if (!state.TryGetFacilities(facility2, out IReadOnlyList<FacilityGhost> facilities2))
+            if (!state.FacilityGhostManager.TryGetGhostsByName(facility2, out IReadOnlyList<FacilityGhost> facilities2))
             {
                 return 0f;
             }
@@ -38,8 +38,8 @@ namespace GLDL.Constraints
             {
                 foreach (var f2 in facilities2)
                 {
-                    Vector3 direction = f2.position - f1.position;
-                    if (Physics.Raycast(f1.position, direction.normalized, direction.magnitude))
+                    Vector3 direction = f2.Position - f1.Position;
+                    if (Physics.Raycast(f1.Position, direction.normalized, direction.magnitude))
                     {
                         penalty += 1f; // Penalty for each obstruction
                     }

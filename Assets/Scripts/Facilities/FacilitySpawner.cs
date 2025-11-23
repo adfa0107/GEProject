@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine.AI;  // ← 이 라인 추가 필수!
 using UnityEngine;
 using Unity.AI.Navigation;
-
+/*
 /// <summary>
 /// 최적화된 레벨을 Unity 씬에 배치
 /// </summary>
@@ -20,7 +20,7 @@ public class FacilitySpawner : MonoBehaviour
     [SerializeField] private bool autoSetupLighting = true;
 
     private List<GameObject> spawnedObjects = new List<GameObject>();
-    /*
+    
     void Awake()
     {
         if (levelParent == null)
@@ -70,7 +70,7 @@ public class FacilitySpawner : MonoBehaviour
 
         Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
     }
-    */
+    
     void Awake()
     {
         if (levelParent == null)
@@ -221,3 +221,4 @@ public class FacilitySpawner : MonoBehaviour
         sceneLight.transform.rotation = Quaternion.Euler(50, -30, 0);
     }
 }
+*/
