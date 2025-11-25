@@ -39,7 +39,7 @@ public class PathGenerator : MonoBehaviour
                     (z + offsetZ) * noiseScale
                 );
 
-                if (noiseValue > pathThreshold)
+                if (noiseValue < pathThreshold)
                 {
                     pathTiles.Add(new Vector2Int(x, z));
                 }

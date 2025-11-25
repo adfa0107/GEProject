@@ -43,6 +43,7 @@ namespace LLM
             prompt.AppendLine("CanSee|facility1=player;facility2=enemy");
             prompt.AppendLine("Alignment|facility1=enemy;facility2=player;axis='z'");
             prompt.AppendLine("Focus|facility1=enemy;facility2=player");
+            prompt.AppendLine("OnPath|facility=tree;");
             prompt.AppendLine("PlaceAroundPosition|facility=enemy;position=(0,0,0);radius=15");
             prompt.AppendLine("PlaceInRange|facility=cover;min_pos=(-10,0,-10);max_pos=(10,0,10)");
             prompt.AppendLine();
