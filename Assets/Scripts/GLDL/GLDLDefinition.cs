@@ -29,6 +29,7 @@ public class LevelState
     public float spatialPenalty;
     public float clusterDegree;
     public float sparsityMetric;
+    public HashSet<Vector2Int> PathData;
 
     public void AddFacility(FacilityInstance facility)
     {
@@ -92,6 +93,19 @@ public class LevelState
         for (int i = 0; i < myFacilityCount; i++)
         {
             other[i].Assign(self[i]);
+        }
+    }
+
+    public void ReplaceAllFacilities(List<FacilityInstance> newFacilities)
+    {
+        // 1. 내부 리스트와 딕셔너리를 완전히 비웁니다.
+        _facilityList.Clear();
+        _facilityDict.Clear();
+
+        // 2. 제공된 새 리스트의 각 시설을 다시 추가합니다.
+        foreach (var facility in newFacilities)
+        {
+            AddFacility(facility);
         }
     }
 }

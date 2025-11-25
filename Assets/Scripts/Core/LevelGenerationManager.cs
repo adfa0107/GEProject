@@ -23,7 +23,7 @@ namespace Core
         [SerializeField] private LLMConnector llmConnector;
         [SerializeField] private OptimizationEngine optimizer;
         [SerializeField] private FacilitySpawner facilitySpawner;
-
+        [SerializeField] private PathGenerator pathGenerator;
 
         [Header("Optimization Settings")]
 
@@ -49,6 +49,8 @@ namespace Core
                 optimizer = FindObjectOfType<OptimizationEngine>(); // Optimizer is a MonoBehaviour
             if (facilitySpawner == null)
                 facilitySpawner = FindObjectOfType<FacilitySpawner>();
+            if (pathGenerator == null)
+                pathGenerator = FindObjectOfType<PathGenerator>();
 
             Debug.Log("[LevelGen] All references initialized.");
 
@@ -120,6 +122,16 @@ namespace Core
             sw.Stop();
             times["INIT_LEV"] = sw.ElapsedMilliseconds;
             totalTime += sw.ElapsedMilliseconds;
+
+            // [추가] Path 생성 및 LevelState에 할당
+            if (pathGenerator != null)
+            {
+                var pathData = pathGenerator.GeneratePath(levelBounds);
+                currentLevelState.PathData = pathData; // LevelState에 PathData 필드가 있어야 함!
+
+                // [추가] 길 위의 나무 삭제 로직 실행
+                pathGenerator.RemoveFacilitiesOnPath(currentLevelState, _constraints);
+            }
 
             // Step 4: Optimize
             if (enableOptimization)

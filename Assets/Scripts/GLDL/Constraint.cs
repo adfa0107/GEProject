@@ -85,6 +85,10 @@ namespace GLDL
                 case "PlaceInRange":
                     constraint = new PlaceInRange();
                     break;
+                case "OnPath":
+                case "NotOnPath":    // <--- LLM이 혹시 이걸로 줄 수도 있으니 같이 처리
+                    constraint = new OnPath(facilityName);
+                    break;
                 default:
                     Debug.LogWarning($"[Parser] Unknown constraint name: {constraintName}");
                     return null;
