@@ -1,3 +1,5 @@
+#define PROFILER_LEVEL_STATE
+
 using System.Collections.Generic;
 using Facilities;
 using GLDL;
@@ -11,7 +13,6 @@ namespace Optimization
 {
     public class LevelState
     {
-        
         private readonly List<Constraint> _constraints = new List<Constraint>();
         private readonly List<FacilityGhost> _allGhosts = new List<FacilityGhost>();
         private readonly List<FacilityGhost> _newGhosts = new List<FacilityGhost>();
@@ -75,18 +76,30 @@ namespace Optimization
         public void CalculateTotalMetric(MetricWeight weight)
         {
             TotalMetric = 0f;
-            
+
+#if PROFILER_LEVEL_STATE
             Profiler.BeginSample("CalculateSpatialPenalty");
+#endif
             CalculateSpatialPenalty(weight);
+#if PROFILER_LEVEL_STATE
             Profiler.EndSample();
+#endif
             if (_bIsPositionChanged)
             {
+#if PROFILER_LEVEL_STATE
                 Profiler.BeginSample("CalculateClusterDegree");
+#endif
                 CalculateClusterDegree();
+#if PROFILER_LEVEL_STATE
                 Profiler.EndSample();
+#endif
+#if PROFILER_LEVEL_STATE
                 Profiler.BeginSample("CalculateSparsity");
+#endif
                 CalculateSparsity();
+#if PROFILER_LEVEL_STATE
                 Profiler.EndSample();
+#endif
                 _bIsPositionChanged = false;
             }
             
