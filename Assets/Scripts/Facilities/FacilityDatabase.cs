@@ -65,7 +65,7 @@ namespace Facilities
         public string GetFacilityPrompt()
         {
             StringBuilder stringBuilder = new StringBuilder();
-            stringBuilder.Append($"- Use only ");
+            stringBuilder.Append($"- Use facility name only ");
             HashSet<string> names = new HashSet<string>();
             foreach (var entry in facilityPrefabs)
             {
