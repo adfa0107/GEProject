@@ -5,58 +5,54 @@ using UnityEngine;
 
 namespace GLDL.Constraints
 {
-    [GLDLDescription("Ensures a facility is NOT on the path.")] // NotOnPath¿Í È¥¿ë °¡´ÉÇÏµµ·Ï ¼³¸í
+    [GLDLDescription("Ensures a facility is NOT on the path.")] // NotOnPathì™€ í˜¼ìš© ê°€ëŠ¥í•˜ë„ë¡ ì„¤ëª…
     [System.Serializable]
     public class OnPath : Constraint
     {
-        public string facilityName; // Á¦¾à ´ë»ó ½Ã¼³ ÀÌ¸§ (¿¹: "tree")
+        public string facilityName; // ì œì•½ ëŒ€ìƒ ì‹œì„¤ ì´ë¦„ (ì˜ˆ: "tree")
 
-        // ÆÄ¼­°¡ "OnPath(facilityName)" ÇüÅÂ¸¦ ÀĞÀ» ¶§ È£ÃâµÊ
-        // ¿¹: OnPath(tree) -> key¾øÀÌ °ª¸¸ ¿À°Å³ª, facility=tree ÇüÅÂ·Î ¿Ã ¼ö ÀÖÀ½
+        // íŒŒì„œê°€ "OnPath(facilityName)" í˜•íƒœë¥¼ ì½ì„ ë•Œ í˜¸ì¶œë¨
+        // ì˜ˆ: OnPath(tree) -> keyì—†ì´ ê°’ë§Œ ì˜¤ê±°ë‚˜, facility=tree í˜•íƒœë¡œ ì˜¬ ìˆ˜ ìˆìŒ
         public override void SetParameters(Dictionary<string, string> parameters)
         {
-            // 1. µñ¼Å³Ê¸®¿¡ 'facility' Å°°¡ ÀÖ°Å³ª
+            // 1. ë”•ì…”ë„ˆë¦¬ì— 'facility' í‚¤ê°€ ìˆê±°ë‚˜
             if (parameters.TryGetValue("facility", out var f))
             {
                 facilityName = f;
             }
-            // 2. È¤Àº ÆÄ¼­ ±¸Çö¿¡ µû¶ó Å° ¾øÀÌ Ã¹ ¹øÂ° ÀÎÀÚ·Î µé¾î¿Ã ¼öµµ ÀÖÀ½ (»óÈ²¿¡ µû¶ó ´Ù¸§)
-            // ÇöÀç Parser.TryParse ±¸ÇöÀ» º¸¸é 'Constraint.TryParse'¿¡¼­ »ı¼ºÀÚ¸¦ È£ÃâÇÒ ¶§
-            // ÀÎÀÚ¸¦ ³Ñ°ÜÁÖÁö ¾Ê°í ±âº» »ı¼ºÀÚ ÈÄ SetParameters¸¦ È£ÃâÇÔ.
-            // ¸¸¾à "OnPath(tree)" ¶ó°í ½è´Ù¸é, Parser¿¡¼­ Å°°¡ ¾ø´Â °ªÀº ¾î¶»°Ô Ã³¸®µÇ´ÂÁö È®ÀÎ ÇÊ¿ä.
-            // º¸Åë 'default' Å°³ª ¼ıÀÚ Å°·Î µé¾î¿À°Å³ª, Parser ÂÊ¿¡¼­ ¼öÁ¤ÀÌ ÇÊ¿äÇÒ ¼ö ÀÖÀ½.
-            // ¿©±â¼­´Â ¾ÈÀüÇÏ°Ô 'facility' Å°³ª, Å°°¡ ÇÏ³ª»ÓÀÌ¶ó¸é ±× °ªÀ» ¾´´Ù°í °¡Á¤.
+            // 2. í˜¹ì€ íŒŒì„œ êµ¬í˜„ì— ë”°ë¼ í‚¤ ì—†ì´ ì²« ë²ˆì§¸ ì¸ìë¡œ ë“¤ì–´ì˜¬ ìˆ˜ë„ ìˆìŒ (ìƒí™©ì— ë”°ë¼ ë‹¤ë¦„)
+            // í˜„ì¬ Parser.TryParse êµ¬í˜„ì„ ë³´ë©´ 'Constraint.TryParse'ì—ì„œ ìƒì„±ìë¥¼ í˜¸ì¶œí•  ë•Œ
+            // ì¸ìë¥¼ ë„˜ê²¨ì£¼ì§€ ì•Šê³  ê¸°ë³¸ ìƒì„±ì í›„ SetParametersë¥¼ í˜¸ì¶œí•¨.
+            // ë§Œì•½ "OnPath(tree)" ë¼ê³  ì¼ë‹¤ë©´, Parserì—ì„œ í‚¤ê°€ ì—†ëŠ” ê°’ì€ ì–´ë–»ê²Œ ì²˜ë¦¬ë˜ëŠ”ì§€ í™•ì¸ í•„ìš”.
+            // ë³´í†µ 'default' í‚¤ë‚˜ ìˆ«ì í‚¤ë¡œ ë“¤ì–´ì˜¤ê±°ë‚˜, Parser ìª½ì—ì„œ ìˆ˜ì •ì´ í•„ìš”í•  ìˆ˜ ìˆìŒ.
+            // ì—¬ê¸°ì„œëŠ” ì•ˆì „í•˜ê²Œ 'facility' í‚¤ë‚˜, í‚¤ê°€ í•˜ë‚˜ë¿ì´ë¼ë©´ ê·¸ ê°’ì„ ì“´ë‹¤ê³  ê°€ì •.
             else if (parameters.Count > 0)
             {
                 facilityName = parameters.Values.First();
             }
         }
 
-        // »ı¼ºÀÚ Ãß°¡ (Parser¿¡¼­ facilityNameÀ» Á÷Á¢ ³Ñ°ÜÁÙ °æ¿ì¸¦ ´ëºñ)
+        // ìƒì„±ì ì¶”ê°€ (Parserì—ì„œ facilityNameì„ ì§ì ‘ ë„˜ê²¨ì¤„ ê²½ìš°ë¥¼ ëŒ€ë¹„)
         public OnPath() { }
         public OnPath(string facilityName)
         {
             this.facilityName = facilityName;
         }
 
-        // ÃÖÀûÈ­ ´Ü°è(Optimization)¿¡¼­ »ç¿ëµÇ´Â Æä³ÎÆ¼ °è»ê
+        // ìµœì í™” ë‹¨ê³„(Optimization)ì—ì„œ ì‚¬ìš©ë˜ëŠ” í˜ë„í‹° ê³„ì‚°
         public override float CalculatePenalty(LevelState state)
         {
-            // ±æ µ¥ÀÌÅÍ°¡ ¾ø°Å³ª ÇØ´ç ½Ã¼³ÀÌ ¾øÀ¸¸é Æä³ÎÆ¼ ¾øÀ½
-            if (state.PathData == null || state.PathData.Count == 0) return 0f;
-            if (!state.FacilityDict.TryGetValue(facilityName, out var facilities)) return 0f;
+            if (!state.TryGetFacilities(facilityName, out var facilities)) return 0f;
 
             float penalty = 0f;
-            foreach (var fac in facilities)
+            foreach (var facility in facilities)
             {
-                Vector2Int pos = new Vector2Int(Mathf.RoundToInt(fac.position.x), Mathf.RoundToInt(fac.position.z));
-
-                // "OnPath" Á¦¾àÀÎµ¥ ½ÇÁ¦·Î´Â "Not On Path" (±æ À§¿¡ ÀÖÀ¸¸é ¾ÈµÊ) ÀÇµµ¸¦ °¡Áø °æ¿ì
-                // »ç¿ëÀÚ°¡ "No trees on path" -> "OnPath(tree)" Á¦¾àÀ» »ı¼ºÇß´Ù°í °¡Á¤ÇÏ¸é
-                // ±æ À§¿¡ ÀÖÀ» ¶§ Æä³ÎÆ¼¸¦ ºÎ¿©ÇØ¾ß ÇÔ.
-                if (state.PathData.Contains(pos))
+                // "OnPath" ì œì•½ì¸ë° ì‹¤ì œë¡œëŠ” "Not On Path" (ê¸¸ ìœ„ì— ìˆìœ¼ë©´ ì•ˆë¨) ì˜ë„ë¥¼ ê°€ì§„ ê²½ìš°
+                // ì‚¬ìš©ìê°€ "No trees on path" -> "OnPath(tree)" ì œì•½ì„ ìƒì„±í–ˆë‹¤ê³  ê°€ì •í•˜ë©´
+                // ê¸¸ ìœ„ì— ìˆì„ ë•Œ í˜ë„í‹°ë¥¼ ë¶€ì—¬í•´ì•¼ í•¨.
+                if (state.IsOnPath(facility.Position))
                 {
-                    penalty += 1000f; // °­·ÂÇÑ Æä³ÎÆ¼ (±æ À§¿¡ ÀÖÁö ¸¶¶ó!)
+                    penalty += 1000f; // ê°•ë ¥í•œ í˜ë„í‹° (ê¸¸ ìœ„ì— ìˆì§€ ë§ˆë¼!)
                 }
             }
             return penalty;

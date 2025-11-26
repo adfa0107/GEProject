@@ -33,6 +33,7 @@ namespace Core
         [SerializeField] private bool enableOptimization = true;
 
         private readonly List<Constraint> _constraints = new List<Constraint>();
+        private readonly HashSet<string> _notOnPathFacilities = new HashSet<string>();
 
         void Awake()
         {
@@ -104,7 +105,9 @@ namespace Core
             LevelState state = new LevelState();
             LevelStateMemory bestState = new LevelStateMemory();
             
-            state.Init(levelBounds);
+            _notOnPathFacilities.Clear();
+            
+            state.Init(levelBounds, pathGenerator.GeneratePath(levelBounds));
 
             foreach (Constraint constraint in _constraints)
             {
@@ -116,20 +119,13 @@ namespace Core
                     case PredefinedFacility predefinedFacility:
                         state.AddPredefinedFacility(predefinedFacility);
                         break;
+                    case OnPath onPath:
+                        _notOnPathFacilities.Add(onPath.facilityName);
+                        break;
                     default:
                         state.AddConstraint(constraint);
                         break;
                 }
-            }
-            
-            // [�߰�] Path ���� �� LevelState�� �Ҵ�
-            if (pathGenerator != null)
-            {
-                var pathData = pathGenerator.GeneratePath(levelBounds);
-                currentLevelState.PathData = pathData; // LevelState�� PathData �ʵ尡 �־�� ��!
-
-                // [�߰�] �� ���� ���� ���� ���� ����
-                pathGenerator.RemoveFacilitiesOnPath(currentLevelState, _constraints);
             }
 
             // Step 4: Optimize
@@ -151,6 +147,8 @@ namespace Core
                 Debug.Log("[LevelGen] Optimization skipped (disabled)");
 #endif
             }
+            
+            RemoveFacilitiesOnPath(bestState);
 
             // Step 5: Spawn facilities in Unity scene
 #if LOG_GENERATE_LEVEL
@@ -167,6 +165,23 @@ namespace Core
         void TestGenerateLevel()
         {
             _ = GenerateLevelButton();
+        }
+
+        private void RemoveFacilitiesOnPath(LevelStateMemory state)
+        {
+            foreach (string facilityName in _notOnPathFacilities)
+            {
+                if (state.TryGetFacilities(facilityName, out IReadOnlyList<FacilityGhost> facilities))
+                {
+                    foreach (FacilityGhost facility in facilities)
+                    {
+                        if (state.IsOnPath(facility.Position))
+                        {
+                            state.DeleteFacility(facility);
+                        }
+                    }
+                }
+            }
         }
     }
 }

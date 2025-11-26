@@ -1,34 +1,35 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
-using GLDL;             // Constraint Å¬·¡½º ÂüÁ¶¿ë
-using GLDL.Constraints; // OnPath Å¬·¡½º ÂüÁ¶¿ë
+using GLDL;             // Constraint í´ë˜ìŠ¤ ì°¸ì¡°ìš©
+using GLDL.Constraints;
+using Optimization; // OnPath í´ë˜ìŠ¤ ì°¸ì¡°ìš©
 
 public class PathGenerator : MonoBehaviour
 {
-    [Tooltip("³ëÀÌÁî ½ºÄÉÀÏ. °ªÀÌ ÀÛÀ»¼ö·Ï ºÎµå·´°í Å« ±æ »ı¼º")]
+    [Tooltip("ë…¸ì´ì¦ˆ ìŠ¤ì¼€ì¼. ê°’ì´ ì‘ì„ìˆ˜ë¡ ë¶€ë“œëŸ½ê³  í° ê¸¸ ìƒì„±")]
     public float noiseScale = 0.1f;
-    [Tooltip("ÀÌ °ªº¸´Ù ³ëÀÌÁî°¡ ³ôÀ¸¸é ±æ·Î ÆÇ´Ü")]
+    [Tooltip("ì´ ê°’ë³´ë‹¤ ë…¸ì´ì¦ˆê°€ ë†’ìœ¼ë©´ ê¸¸ë¡œ íŒë‹¨")]
     [Range(0f, 1f)]
     public float pathThreshold = 0.5f;
 
-    // ±æÀÇ ÁÂÇ¥¸¦ ÀúÀåÇÒ Set (¿ÜºÎ Á¢±ÙÀ» À§ÇØ public ÇÁ·ÎÆÛÆ¼·Î º¯°æ ±ÇÀå, ¿©±â¼± private À¯ÁöÇÏµÇ ¹İÈ¯)
+    // ê¸¸ì˜ ì¢Œí‘œë¥¼ ì €ì¥í•  Set (ì™¸ë¶€ ì ‘ê·¼ì„ ìœ„í•´ public í”„ë¡œí¼í‹°ë¡œ ë³€ê²½ ê¶Œì¥, ì—¬ê¸°ì„  private ìœ ì§€í•˜ë˜ ë°˜í™˜)
     private HashSet<Vector2Int> pathTiles;
 
     /// <summary>
-    /// Perlin Noise¸¦ ÀÌ¿ëÇØ ±æ µ¥ÀÌÅÍ¸¦ »ı¼ºÇÏ°í ¹İÈ¯
+    /// Perlin Noiseë¥¼ ì´ìš©í•´ ê¸¸ ë°ì´í„°ë¥¼ ìƒì„±í•˜ê³  ë°˜í™˜
     /// </summary>
-    public HashSet<Vector2Int> GeneratePath(Vector3 levelBounds)
+    public HashSet<Vector2Int> GeneratePath(Bounds levelBounds)
     {
         pathTiles = new HashSet<Vector2Int>();
 
         float offsetX = Random.Range(0f, 9999f);
         float offsetZ = Random.Range(0f, 9999f);
 
-        int minX = Mathf.FloorToInt(-levelBounds.x / 2);
-        int maxX = Mathf.CeilToInt(levelBounds.x / 2);
-        int minZ = Mathf.FloorToInt(-levelBounds.z / 2);
-        int maxZ = Mathf.CeilToInt(levelBounds.z / 2);
+        int minX = Mathf.FloorToInt(-levelBounds.min.x);
+        int maxX = Mathf.CeilToInt(levelBounds.max.x);
+        int minZ = Mathf.FloorToInt(-levelBounds.min.z);
+        int maxZ = Mathf.CeilToInt(levelBounds.max.z);
 
         for (int x = minX; x < maxX; x++)
         {
@@ -47,55 +48,6 @@ public class PathGenerator : MonoBehaviour
         }
         Debug.Log($"[PathGenerator] Generated {pathTiles.Count} path tiles.");
         return pathTiles;
-    }
-
-    /// <summary>
-    /// 'OnPath' Á¦¾àÁ¶°ÇÀÌ ÀÖ´Â ½Ã¼³(¿¹: tree)µéÀ» ±æ À§¿¡¼­ Á¦°ÅÇÔ
-    /// </summary>
-    public void RemoveFacilitiesOnPath(LevelState state, List<Constraint> constraints)
-    {
-        if (state == null || pathTiles == null) return;
-
-        // 1. OnPath Á¦¾àÁ¶°ÇÀÌ Àû¿ëµÉ ½Ã¼³ ÀÌ¸§µéÀ» ¼öÁıÇÕ´Ï´Ù.
-        HashSet<string> targetFacilityNames = new HashSet<string>();
-        foreach (var c in constraints)
-        {
-            if (c is OnPath onPathConstraint && !string.IsNullOrEmpty(onPathConstraint.facilityName))
-            {
-                targetFacilityNames.Add(onPathConstraint.facilityName);
-            }
-        }
-
-        if (targetFacilityNames.Count == 0)
-        {
-            // Á¦¾àÁ¶°ÇÀÌ ¾øÀ¸¸é ¾Æ¹«°Íµµ ÇÏÁö ¾Ê°í Á¾·áÇÕ´Ï´Ù.
-            return;
-        }
-
-        Debug.Log($"[PathGenerator] Applying 'OnPath' constraints for: {string.Join(", ", targetFacilityNames)}");
-
-        int beforeCount = state.Facilities.Count;
-
-        // 2. À¯ÁöÇÒ ½Ã¼³µé¸¸ ÇÊÅÍ¸µÇÏ¿© »õ·Î¿î ¸®½ºÆ®¸¦ »ı¼ºÇÕ´Ï´Ù.
-        var facilitiesToKeep = state.Facilities
-            .Where(fac =>
-                // ÀÌ ½Ã¼³ÀÌ Á¦¾à ´ë»óÀÌ ¾Æ´Ï°Å³ª,
-                !targetFacilityNames.Contains(fac.facilityType) ||
-                // ¶Ç´Â Á¦¾à ´ë»óÀÌÁö¸¸ ±æ À§¿¡ ÀÖÁö ¾ÊÀº °æ¿ì¿¡¸¸ 'À¯Áö'ÇÕ´Ï´Ù.
-                !pathTiles.Contains(new Vector2Int(Mathf.RoundToInt(fac.position.x), Mathf.RoundToInt(fac.position.z)))
-            )
-            .ToList(); // »õ·Î¿î ¸®½ºÆ®·Î ¸¸µì´Ï´Ù.
-
-        // 3. LevelStateÀÇ ReplaceAllFacilities ¸Ş¼­µå¸¦ È£ÃâÇÏ¿© ÀüÃ¼ ½Ã¼³ ¸ñ·ÏÀ» °»½ÅÇÕ´Ï´Ù.
-        state.ReplaceAllFacilities(facilitiesToKeep);
-
-        int afterCount = state.Facilities.Count;
-        int removedCount = beforeCount - afterCount;
-
-        if (removedCount > 0)
-        {
-            Debug.Log($"[PathGenerator] Removed {removedCount} facilities on the path.");
-        }
     }
 
     void OnDrawGizmos()
