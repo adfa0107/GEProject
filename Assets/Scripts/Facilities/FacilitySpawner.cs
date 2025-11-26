@@ -12,6 +12,7 @@ namespace Facilities
     {
         [Header("Prefab Database")]
         [SerializeField] private FacilityDatabase facilityDatabase;
+        [SerializeField] private GameObject basicCube;
 
         [Header("Spawn Settings")]
         [SerializeField] private Transform levelParent;
@@ -23,7 +24,7 @@ namespace Facilities
 
         private List<GameObject> spawnedObjects = new List<GameObject>();
     
-        void Awake()
+        private void Awake()
         {
             if (levelParent == null)
             {
@@ -31,33 +32,46 @@ namespace Facilities
                 levelParent = levelContainer.transform;
             }
         }
-
+        
         public void SpawnFacilities(LevelStateMemory levelState)
         {
             ClearLevel();
 
             Debug.Log($"[Spawner] Spawning {levelState.Ghosts.Count} facilities...");
 
-            // FacilityDatabase 없어도 작동하도록
             foreach (var facility in levelState.Ghosts)
             {
+                // 1. Database에서 직접 찾기
                 GameObject prefab = null;
-
-                // FacilityDatabase가 있으면 사용
+                bool isCube = false;
                 if (facilityDatabase != null)
                 {
                     prefab = facilityDatabase.GetPrefabByType(facility.name, facility.tags);
                 }
 
-                // 없으면 기본 큐브 생성
+                // 2. 찾지 못했으면 태그 기반으로 찾기
                 if (prefab == null)
                 {
-                    prefab = CreateBasicFacilityPrefab(facility);
+                    if (facility.tags.Contains("enemy"))
+                        prefab = facilityDatabase?.GetPrefabByType("enemy", facility.tags);
+                    else if (facility.tags.Contains("item"))
+                        prefab = facilityDatabase?.GetPrefabByType("item", facility.tags);
+                    else if (facility.tags.Contains("obstacle") || facility.tags.Contains("room") || facility.tags.Contains("hallway"))
+                        prefab = facilityDatabase?.GetPrefabByType("obstacle", facility.tags);
+                }
+
+                // 3. 그래도 없으면 기본 큐브
+                if (prefab == null)
+                {
+                    Debug.LogWarning($"[Spawner] Prefab not found for {facility.name}, creating basic cube");
+                    prefab = basicCube;
+                    isCube = true;
                 }
 
                 GameObject instance = Instantiate(prefab, facility.Position, facility.rotation, levelParent);
                 instance.name = $"{facility.name}";
 
+                // Facility 컴포넌트 설정
                 Facility facilityComponent = instance.GetComponent<Facility>();
                 if (facilityComponent == null)
                 {
@@ -70,6 +84,15 @@ namespace Facilities
             }
 
             Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
+
+            // NavMesh 재구성
+            RebuildNavMesh();
+
+            // 라이팅 설정
+            if (autoSetupLighting)
+            {
+                SetupLighting();
+            }
         }
 
 
@@ -86,10 +109,10 @@ namespace Facilities
             }
 
             // 디버그: 왜 안 찾아지는지 확인
-            Debug.LogWarning($"[Spawner] Prefab not found for {facility.name} with tags {(facility.tags != null ? string.Join(",", facility.tags) : null)}");
+            Debug.LogWarning($"[Spawner] Prefab not found for {facility.name} with tags {string.Join(",", facility.tags)}");
 
-            // 그래도 없으면 기본 큐브 생성
-            GameObject basicCube = new GameObject(facility.name);
+            // �׷��� ������ �⺻ ť�� ����
+            GameObject basicCube = new GameObject("__basicCube");
 
             MeshFilter meshFilter = basicCube.AddComponent<MeshFilter>();
             meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
@@ -97,19 +120,14 @@ namespace Facilities
             MeshRenderer meshRenderer = basicCube.AddComponent<MeshRenderer>();
             Material material = new Material(Shader.Find("Standard"));
 
-            if (facility.tags == null)
-            {
-                material.color = Color.white;
-            }
+            if (facility.tags.Contains("enemy"))
+                material.color = Color.red;
+            else if (facility.tags.Contains("item"))
+                material.color = Color.green;
+            else if (facility.tags.Contains("obstacle"))
+                material.color = Color.gray;
             else
-            {
-                if (facility.tags.Contains("enemy"))
-                    material.color = Color.red;
-                else if (facility.tags.Contains("item"))
-                    material.color = Color.green;
-                else if (facility.tags.Contains("obstacle"))
-                    material.color = Color.gray;
-            }
+                material.color = Color.white;
 
             meshRenderer.material = material;
             basicCube.AddComponent<BoxCollider>();
@@ -155,6 +173,11 @@ namespace Facilities
             sceneLight.type = LightType.Directional;
             sceneLight.intensity = 1.0f;
             sceneLight.transform.rotation = Quaternion.Euler(50, -30, 0);
+        }
+        
+        public FacilityDatabase GetFacilityDatabase()
+        {
+            return facilityDatabase;
         }
     }
 }
