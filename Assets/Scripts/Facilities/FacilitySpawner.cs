@@ -49,7 +49,7 @@ namespace Facilities
                 }
 
                 // 2. 찾지 못했으면 태그 기반으로 찾기
-                if (prefab is null)
+                if (prefab is null && facility.tags is not null)
                 {
                     if (facility.tags.Contains("enemy"))
                         prefab = facilityDatabase?.GetPrefabByType("enemy", facility.tags);
