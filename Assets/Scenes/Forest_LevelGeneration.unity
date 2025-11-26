@@ -379,10 +379,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4906ec3608532434c8ee80d5b683a58c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  userPrompt: Create map with trees. enemys, obstacles, items. no trees on path.
-    at least 1000 trees.
+  userPrompt: Create map with trees. enemys, obstacles, items. at least 1000 trees.
+    No trees on path.
   levelBounds: {x: 50, y: 10, z: 50}
-  llmConnector: {fileID: 11400000, guid: eff14f832adbd8641a59aca8ead536b7, type: 2}
+  llmConnector: {fileID: 11400000, guid: 5ac012c0c95b5244791c92ea33c869e3, type: 2}
   optimizer: {fileID: 1152068039}
   facilitySpawner: {fileID: 576550941}
   pathGenerator: {fileID: 476356650}
