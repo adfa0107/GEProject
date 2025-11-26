@@ -81,9 +81,9 @@ public class FacilitySpawner : MonoBehaviour
         }
     }
 
-    public void SpawnFacilities(LevelState levelState)
+    public void SpawnFacilities(LevelState levelState, Vector3 offset = default)
     {
-        ClearLevel();
+        //ClearLevel();
 
         Debug.Log($"[Spawner] Spawning {levelState.Facilities.Count} facilities...");
 
@@ -116,7 +116,7 @@ public class FacilitySpawner : MonoBehaviour
                 isCube = true;
             }
 
-            GameObject instance = Instantiate(prefab, facility.position, facility.rotation, levelParent);
+            GameObject instance = Instantiate(prefab, facility.position + offset, facility.rotation, levelParent);
             instance.name = $"{facility.facilityType}_{facility.id}";
 
             // ť��� ��ü�Ǿ������� �������� dimension���� ����
