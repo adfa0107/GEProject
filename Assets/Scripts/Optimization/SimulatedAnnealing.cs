@@ -22,6 +22,8 @@ namespace Optimization
         {
             LevelStateMemory currentState = new LevelStateMemory();
             
+            state.CalculateTotalMetric(metricWeight);
+            
             currentState.Update(state);
             bestState.Update(state);
 

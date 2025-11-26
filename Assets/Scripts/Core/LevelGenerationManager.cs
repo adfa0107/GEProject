@@ -110,10 +110,26 @@ PlaceInRange|facility=medical_cart;minPosition=(-25,0,-25);maxPosition=(25,5,25)
 
         private IEnumerator GenerateLevel()
         {
-            LevelState state = optimizer.GetLevelState(levelBounds, _constraints);
+            LevelState state = new LevelState();
             LevelStateMemory bestState = new LevelStateMemory();
             
-            bestState.Update(state);
+            state.Init(levelBounds);
+
+            foreach (Constraint constraint in _constraints)
+            {
+                switch (constraint)
+                {
+                    case NewFacility newFacility:
+                        state.AddNewFacility(newFacility);
+                        break;
+                    case PredefinedFacility predefinedFacility:
+                        state.AddPredefinedFacility(predefinedFacility);
+                        break;
+                    default:
+                        state.AddConstraint(constraint);
+                        break;
+                }
+            }
             
             // Step 4: Optimize
             if (enableOptimization)

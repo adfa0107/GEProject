@@ -65,6 +65,13 @@ namespace Optimization
             }
         }
 
+        public bool TryGetFacilities(string name, out IReadOnlyList<FacilityGhost> ghosts)
+        {
+            bool result = _nameCache.TryGetValue(name, out List<FacilityGhost> ghostsList);
+            ghosts = ghostsList;
+            return result;
+        }
+
         public void CalculateTotalMetric(MetricWeight weight)
         {
             TotalMetric = 0f;
