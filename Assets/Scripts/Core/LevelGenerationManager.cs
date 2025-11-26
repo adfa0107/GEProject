@@ -10,6 +10,10 @@ using LLM;
 using Optimization;
 using UnityEngine;
 
+using System.Diagnostics;
+using Debug = UnityEngine.Debug;
+using System.Text;
+
 namespace Core
 {
     public class LevelGenerationManager : MonoBehaviour
@@ -34,6 +38,10 @@ namespace Core
 
         private readonly List<Constraint> _constraints = new List<Constraint>();
 
+        private Stopwatch sw = Stopwatch.StartNew();
+        private Dictionary<string, long> times = new Dictionary<string, long>();
+        private long totalTime = 0L;
+
         void Awake()
         {
             // Assign references from scene
@@ -44,8 +52,13 @@ namespace Core
             //if (facilitySpawner == null)
                 //facilitySpawner = FindObjectOfType<FacilitySpawner>();
 
-
             Debug.Log("[LevelGen] All references initialized.");
+
+            times.Add("GLDL_GEN", -1L);
+            times.Add("GLDL_PAR", -1L);
+            times.Add("INIT_LEV", -1L);
+            times.Add("OPTI", -1L);
+            times.Add("SPWAN_FAC", -1L);
         }
 
         private async Task GenerateLevelButton()
@@ -100,6 +113,9 @@ PlaceInRange|facility=medical_cart;minPosition=(-25,0,-25);maxPosition=(25,5,25)
 #endif
                 return;
             }
+            sw.Stop();
+            times["GLDL_PAR"] = sw.ElapsedMilliseconds;
+            totalTime += sw.ElapsedMilliseconds;
 
             // Step 3: Create initial level state
 #if LOG_GENERATE_LEVEL

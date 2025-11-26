@@ -5,10 +5,21 @@ using UnityEngine;
 
 namespace Facilities
 {
-    /// <summary>
-    /// 최적화된 레벨을 Unity 씬에 배치
-    /// </summary>
-    public class FacilitySpawner : MonoBehaviour
+    [Header("Prefab Database")]
+    [SerializeField] private FacilityDatabase facilityDatabase;
+    [SerializeField] private GameObject basicCube;
+
+    [Header("Spawn Settings")]
+    [SerializeField] private Transform levelParent;
+    [SerializeField] private bool useObjectPooling = false;
+
+    [Header("Lighting")]
+    [SerializeField] private Light sceneLight;
+    [SerializeField] private bool autoSetupLighting = true;
+
+    private List<GameObject> spawnedObjects = new List<GameObject>();
+    /*
+    void Awake()
     {
         [Header("Prefab Database")]
         [SerializeField] private FacilityDatabase facilityDatabase;
@@ -101,7 +112,52 @@ namespace Facilities
             {
                 material.color = Color.white;
             }
-            else
+
+            GameObject instance = Instantiate(prefab, facility.position, facility.rotation, levelParent);
+            instance.name = $"{facility.facilityType}_{facility.id}";
+            instance.transform.localScale = facility.dimensions;
+
+            Facility facilityComponent = instance.GetComponent<Facility>();
+            if (facilityComponent == null)
+            {
+                facilityComponent = instance.AddComponent<Facility>();
+            }
+
+            facilityComponent.Initialize(facility);
+
+            spawnedObjects.Add(instance);
+        }
+
+        Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
+    }
+    */
+    void Awake()
+    {
+        if (levelParent == null)
+        {
+            GameObject levelContainer = new GameObject("Level");
+            levelParent = levelContainer.transform;
+        }
+    }
+
+    public void SpawnFacilities(LevelState levelState)
+    {
+        ClearLevel();
+
+        Debug.Log($"[Spawner] Spawning {levelState.Facilities.Count} facilities...");
+
+        foreach (var facility in levelState.Facilities)
+        {
+            // 1. Database에서 직접 찾기
+            GameObject prefab = null;
+            bool isCube = false;
+            if (facilityDatabase != null)
+            {
+                prefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
+            }
+
+            // 2. 찾지 못했으면 태그 기반으로 찾기
+            if (prefab == null)
             {
                 if (facility.tags.Contains("enemy"))
                     material.color = Color.red;
@@ -121,11 +177,17 @@ namespace Facilities
         {
             foreach (var obj in spawnedObjects)
             {
-                Destroy(obj);
+                Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType}, creating basic cube");
+                prefab = basicCube;
+                isCube = true;
             }
 
-            spawnedObjects.Clear();
-        }
+            GameObject instance = Instantiate(prefab, facility.position, facility.rotation, levelParent);
+            instance.name = $"{facility.facilityType}_{facility.id}";
+
+            // ť��� ��ü�Ǿ������� �������� dimension���� ����
+            if (isCube)
+                instance.transform.localScale = facility.dimensions;
 
         private void RebuildNavMesh()
         {
@@ -137,13 +199,67 @@ namespace Facilities
                 navMeshSurface.BuildNavMesh();
                 Debug.Log("[Spawner] NavMesh rebuilt successfully");
             }
-            else
+
+            facilityComponent.Initialize(facility);
+
+            spawnedObjects.Add(instance);
+        }
+
+        Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
+
+        // NavMesh 재구성
+        RebuildNavMesh();
+
+        // 라이팅 설정
+        if (autoSetupLighting)
+        {
+            SetupLighting();
+        }
+    }
+
+    // No Use Anymore
+    private GameObject CreateBasicFacilityPrefab(FacilityInstance facility)
+    {
+        // Database에서 다시 한 번 시도
+        if (facilityDatabase != null)
+        {
+            GameObject dbPrefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
+            if (dbPrefab != null)
             {
                 Debug.LogWarning("[Spawner] No NavMeshSurface found in scene. Please add one manually.");
             }
         }
 
-        private void SetupLighting()
+        // 디버그: 왜 안 찾아지는지 확인
+        Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType} with tags {string.Join(",", facility.tags)}");
+
+        // �׷��� ������ �⺻ ť�� ����
+        GameObject basicCube = new GameObject("__basicCube");
+
+        MeshFilter meshFilter = basicCube.AddComponent<MeshFilter>();
+        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+
+        MeshRenderer meshRenderer = basicCube.AddComponent<MeshRenderer>();
+        Material material = new Material(Shader.Find("Standard"));
+
+        if (facility.tags.Contains("enemy"))
+            material.color = Color.red;
+        else if (facility.tags.Contains("item"))
+            material.color = Color.green;
+        else if (facility.tags.Contains("obstacle"))
+            material.color = Color.gray;
+        else
+            material.color = Color.white;
+
+        meshRenderer.material = material;
+        basicCube.AddComponent<BoxCollider>();
+
+        return basicCube;
+    }
+
+    private void ClearLevel()
+    {
+        foreach (var obj in spawnedObjects)
         {
             if (sceneLight == null)
             {
@@ -156,5 +272,23 @@ namespace Facilities
             sceneLight.intensity = 1.0f;
             sceneLight.transform.rotation = Quaternion.Euler(50, -30, 0);
         }
+    }
+
+    private void SetupLighting()
+    {
+        if (sceneLight == null)
+        {
+            GameObject lightObject = new GameObject("Directional Light");
+            sceneLight = lightObject.AddComponent<Light>();
+            lightObject.transform.parent = levelParent;
+        }
+
+        sceneLight.type = LightType.Directional;
+        sceneLight.intensity = 1.0f;
+        sceneLight.transform.rotation = Quaternion.Euler(50, -30, 0);
+    }
+    public FacilityDatabase GetFacilityDatabase()
+    {
+        return facilityDatabase;
     }
 }
