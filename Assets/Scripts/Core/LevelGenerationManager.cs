@@ -26,7 +26,7 @@ namespace Core
         [SerializeField] private LLMConnector llmConnector;
         [SerializeField] private OptimizationEngine optimizer;
         [SerializeField] private FacilitySpawner facilitySpawner;
-
+        [SerializeField] private PathGenerator pathGenerator;
 
         [Header("Optimization Settings")]
 
@@ -41,9 +41,10 @@ namespace Core
                 Debug.LogError("[LevelGen] LLMConnector not assigned!");
             if (optimizer == null)
                 optimizer = FindObjectOfType<OptimizationEngine>(); // Optimizer is a MonoBehaviour
-            //if (facilitySpawner == null)
-                //facilitySpawner = FindObjectOfType<FacilitySpawner>();
-
+            if (facilitySpawner == null)
+                facilitySpawner = FindObjectOfType<FacilitySpawner>();
+            if (pathGenerator == null)
+                pathGenerator = FindObjectOfType<PathGenerator>();
 
             Debug.Log("[LevelGen] All references initialized.");
         }
@@ -121,6 +122,16 @@ namespace Core
                 }
             }
             
+            // [�߰�] Path ���� �� LevelState�� �Ҵ�
+            if (pathGenerator != null)
+            {
+                var pathData = pathGenerator.GeneratePath(levelBounds);
+                currentLevelState.PathData = pathData; // LevelState�� PathData �ʵ尡 �־�� ��!
+
+                // [�߰�] �� ���� ���� ���� ���� ����
+                pathGenerator.RemoveFacilitiesOnPath(currentLevelState, _constraints);
+            }
+
             // Step 4: Optimize
             if (enableOptimization)
             {
