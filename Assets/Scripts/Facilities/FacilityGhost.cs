@@ -1,5 +1,7 @@
 using System;
+using GLDL.Constraints;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Facilities
 {
@@ -20,10 +22,29 @@ namespace Facilities
             get => _bounds.size;
             set => _bounds.size = value;
         }
-
-        public int gridIndex;
         
         private Bounds _bounds;
+
+        public void Init(PredefinedFacility facility)
+        {
+            name = facility.name;
+            Position = facility.position;
+            rotation = Quaternion.Euler(facility.rotation);
+        }
+        
+        public void Init(NewFacility facility, Bounds bounds)
+        {
+            name = facility.name;
+            Position = new Vector3(Random.Range(bounds.min.x, bounds.max.x), 0, Random.Range(bounds.min.z, bounds.max.z));
+            rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
+        }
+        
+        public void Init(FacilityGhost other)
+        {
+            name = other.name;
+            rotation = other.rotation;
+            _bounds = other._bounds;
+        }
 
         public float GetOverlapVolume(FacilityGhost other)
         {
@@ -37,14 +58,6 @@ namespace Facilities
             float zOverlap = Mathf.Max(0, Mathf.Min(_bounds.max.z, other._bounds.max.z) - Mathf.Max(_bounds.min.z, other._bounds.min.z));
 
             return xOverlap * yOverlap * zOverlap;
-        }
-
-        public void Init(FacilityGhost other)
-        {
-            name = other.name;
-            rotation = other.rotation;
-            gridIndex = other.gridIndex;
-            _bounds = other._bounds;
         }
     }
 }

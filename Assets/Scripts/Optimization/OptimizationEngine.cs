@@ -15,7 +15,6 @@ namespace Optimization
     public abstract class OptimizationEngine : MonoBehaviour
     {
         [SerializeField] protected MetricWeight metricWeight;
-        [SerializeField] protected float gridResolution = 1;
         [SerializeField] protected int maxOptimizationIterations = 10000;
 
         /// <summary>
@@ -30,20 +29,20 @@ namespace Optimization
         public LevelState GetLevelState(Bounds bounds, List<Constraint> constraints)
         {
             LevelState state = new LevelState();
-            state.Init(bounds, gridResolution);
+            state.Init(bounds);
             
             foreach (Constraint constraint in constraints)
             {
                 switch (constraint)
                 {
                     case NewFacility newFacility:
-                        state.FacilityGhostManager.AddNewGhost(newFacility);
+                        state.AddNewFacility(newFacility);
 #if LOG_INIT_LEVEL_STATE
                         Debug.Log($"Adding new facility: {newFacility.name}, total new facilities : {state.FacilityGhostManager.NewGhosts.Count}");
 #endif
                         break;
                     case PredefinedFacility predefinedFacility:
-                        state.FacilityGhostManager.AddPredefinedGhost(predefinedFacility);
+                        state.AddPredefinedFacility(predefinedFacility);
 #if LOG_INIT_LEVEL_STATE
                         Debug.Log($"Adding predefined facility: {predefinedFacility.name}, total predefined facilities : {state.FacilityGhostManager.AllGhosts.Count - state.FacilityGhostManager.NewGhosts.Count}");
 #endif

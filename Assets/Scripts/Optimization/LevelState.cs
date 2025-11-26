@@ -1,29 +1,45 @@
-using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Facilities;
 using GLDL;
+using GLDL.Constraints;
 using Optimization.SparsityMetric;
 using UnityEngine;
+using UnityEngine.Assertions;
 using UnityEngine.Profiling;
 
 namespace Optimization
 {
     public class LevelState
     {
-        private List<Constraint> _constraints = null;
         
-        private readonly FacilityGhostManager _facilityGhostManager = new FacilityGhostManager();
+        private readonly List<Constraint> _constraints = new List<Constraint>();
+        private readonly List<FacilityGhost> _allGhosts = new List<FacilityGhost>();
+        private readonly List<FacilityGhost> _newGhosts = new List<FacilityGhost>();
+        private readonly Dictionary<string, List<FacilityGhost>> _nameCache = new Dictionary<string, List<FacilityGhost>>();
+        private readonly List<GhostTransformMemory> _transformMemories = new List<GhostTransformMemory>();
+        
+        private bool _bIsPositionChanged = false;
+        private bool _bCanMovePrev = false;
+        private float _spatialPenalty = 0f;
+        private float _clusterDegree = 0f;
+        private float _sparsity = 0f;
+        private Vector3 _positionDelta = Vector3.zero;
+        private float _rotationDelta = 30.0f;
+        
+        private Bounds _bounds;
+        
         private readonly DelaunayTriangulation _delaunayTriangulation = new DelaunayTriangulation();
         
+        public IReadOnlyList<FacilityGhost> AllGhosts => _allGhosts;
+        
         public float TotalMetric { get; private set; }
-        public FacilityGhostManager FacilityGhostManager => _facilityGhostManager;
 
-        public void Init(Bounds bounds, float gridResolution)
+        public void Init(Bounds bounds)
         {
-            _constraints = new List<Constraint>();
-            _facilityGhostManager.Init(bounds, gridResolution);
             _delaunayTriangulation.Initialize(bounds);
+            _bIsPositionChanged = true;
+            _bounds = bounds;
+            _positionDelta = _bounds.size * 0.02f;
         }
 
         public void AddConstraint(Constraint constraint)
@@ -31,17 +47,22 @@ namespace Optimization
             _constraints.Add(constraint);
         }
 
-        public FacilityGhost GetRandomFacility()
+        public void AddPredefinedFacility(PredefinedFacility facility)
         {
-            return _facilityGhostManager.NewGhosts[Random.Range(0, _facilityGhostManager.NewGhosts.Count)];
+            FacilityGhost ghost = new FacilityGhost();
+            ghost.Init(facility);
+            AddGhost(ghost);
         }
 
-        public (FacilityGhost first, FacilityGhost second) GetRandomTwoFacilities()
+        public void AddNewFacility(NewFacility facility)
         {
-            int firstIndex = Random.Range(0, _facilityGhostManager.NewGhosts.Count);
-            int secondIndex = Random.Range(0, _facilityGhostManager.NewGhosts.Count - 1);
-            if (secondIndex >= firstIndex) secondIndex++;
-            return (_facilityGhostManager.NewGhosts[firstIndex], _facilityGhostManager.NewGhosts[secondIndex]);
+            for (int i = 0; i < facility.count; i++)
+            {
+                FacilityGhost ghost = new FacilityGhost();
+                ghost.Init(facility, _bounds);
+                AddGhost(ghost);
+                _newGhosts.Add(ghost);
+            }
         }
 
         public void CalculateTotalMetric(MetricWeight weight)
@@ -49,48 +70,123 @@ namespace Optimization
             TotalMetric = 0f;
             
             Profiler.BeginSample("CalculateSpatialPenalty");
-            TotalMetric += weight.spatialPenalty * CalculateSpatialPenalty(weight);
+            CalculateSpatialPenalty(weight);
             Profiler.EndSample();
-            Profiler.BeginSample("CalculateClusterDegree");
-            TotalMetric += weight.clusterDegree * CalculateClusterDegree();
-            Profiler.EndSample();
-            Profiler.BeginSample("CalculateSparsityMetric");
-            TotalMetric += weight.sparsity * CalculateSparsityMetric();
-            Profiler.EndSample();
+            if (_bIsPositionChanged)
+            {
+                Profiler.BeginSample("CalculateClusterDegree");
+                CalculateClusterDegree();
+                Profiler.EndSample();
+                Profiler.BeginSample("CalculateSparsity");
+                CalculateSparsity();
+                Profiler.EndSample();
+                _bIsPositionChanged = false;
+            }
+            
+            TotalMetric = _spatialPenalty * weight.spatialPenalty + _clusterDegree * weight.clusterDegree + _sparsity * weight.sparsity;
+        }
+
+        public void MoveNext()
+        {
+            _bCanMovePrev = true;
+            _transformMemories.Clear();
+            int changeType = Random.Range(0, 2);
+            FacilityGhost ghost = GetGhostToTransform(out int ghostIndex);
+
+            switch (changeType)
+            {
+                case 0: // 위치 변경
+                    _bIsPositionChanged = true;
+                    ghost.Position += new Vector3(Random.Range(-_positionDelta.x, _positionDelta.x), 0, Random.Range(-_positionDelta.z, _positionDelta.z));
+                    break;
+
+                case 1: // 회전 변경
+                    float currentY = ghost.rotation.eulerAngles.y;
+                    float newY = currentY + Random.Range(-_rotationDelta, _rotationDelta);
+                    ghost.rotation = Quaternion.Euler(0, newY, 0);
+                    break;
+
+                case 2: // 시설 교환
+                    FacilityGhost otherGhost = GetGhostToTransform(out _, ghostIndex);
+                    (ghost.Position, otherGhost.Position) = (otherGhost.Position, ghost.Position);
+                    (ghost.rotation, otherGhost.rotation) = (otherGhost.rotation, ghost.rotation);
+                    break;
+            }
+        }
+
+        public void MovePrev()
+        {
+            Assert.IsTrue(_bCanMovePrev);
+            
+            _bCanMovePrev = false;
+            
+            foreach (GhostTransformMemory memory in _transformMemories)
+            {
+                memory.ghost.Position = memory.position;
+                memory.ghost.rotation = memory.rotation;
+            }
+            
+            _transformMemories.Clear();
+        }
+
+        private void AddGhost(FacilityGhost ghost)
+        {
+            _allGhosts.Add(ghost);
+
+            if (!_nameCache.TryGetValue(ghost.name, out List<FacilityGhost> ghosts))
+            {
+                ghosts = new List<FacilityGhost> { ghost };
+                _nameCache[ghost.name] = ghosts;
+            }
         }
         
-        private float CalculateSpatialPenalty(MetricWeight metricWeight)
+        private void CalculateSpatialPenalty(MetricWeight metricWeight)
         {
-            float penalty = 0;
+            _spatialPenalty = 0;
 
             foreach (Constraint constraint in _constraints)
             {
-                penalty += constraint.CalculatePenalty(this);
+                _spatialPenalty += constraint.CalculatePenalty(this);
             }
-
-            return penalty;
         }
 
-        private float CalculateClusterDegree()
+        private void CalculateClusterDegree()
         {
-            float clusterSum = 0;
+            _clusterDegree = 0f;
             float epsilon = 0.001f;
             
-            for (int i = 0; i < _facilityGhostManager.AllGhosts.Count; i++)
+            for (int i = 0; i < _allGhosts.Count; i++)
             {
-                for (int j = i + 1; j < _facilityGhostManager.AllGhosts.Count; j++)
+                for (int j = i + 1; j < _allGhosts.Count; j++)
                 {
-                    float distance = Vector3.Distance(_facilityGhostManager.AllGhosts[i].Position, _facilityGhostManager.AllGhosts[j].Position);
-                    clusterSum += 1 / (distance + epsilon);
+                    float distance = Vector3.Distance(_allGhosts[i].Position, _allGhosts[j].Position);
+                    _clusterDegree += 1 / (distance + epsilon);
                 }
             }
-            
-            return clusterSum;
         }
 
-        private float CalculateSparsityMetric()
+        private void CalculateSparsity()
         {
-            return _delaunayTriangulation.GetMaxRadius(_facilityGhostManager.AllGhosts);
+            _sparsity = _delaunayTriangulation.GetMaxRadius(_allGhosts);
+        }
+
+        private FacilityGhost GetGhostToTransform(out int ghostIndex, int ignoreIndex = int.MaxValue)
+        {
+            ghostIndex = Random.Range(0, _newGhosts.Count - ignoreIndex == int.MaxValue ? 0 : 1);
+
+            if (ghostIndex > ignoreIndex)
+            {
+                ghostIndex++;
+            }
+            
+            FacilityGhost ghost = _newGhosts[ghostIndex];
+            _transformMemories.Add(new GhostTransformMemory{
+                ghost = ghost,
+                position = ghost.Position,
+                rotation = ghost.rotation
+            });
+
+            return ghost;
         }
     }
 }

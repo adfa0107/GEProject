@@ -1,13 +1,7 @@
 #define LOG_OPTIMIZATIONS
 
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using Core;
-using Facilities;
-using GLDL;
 using UnityEngine;
-using UnityEngine.Profiling;
 using Random = UnityEngine.Random;
 
 namespace Optimization
@@ -17,17 +11,12 @@ namespace Optimization
     /// </summary>
     public class SimulatedAnnealing : OptimizationEngine
     {
-        private const float POSITION_DELTA = 2.0f;
-        private const float ROTATION_DELTA = 30f;
-        
         [Header("SA Parameters")]
         [SerializeField] private float initialTemperature = 1000f;
         [SerializeField] private float coolingRate = 0.995f;
         [SerializeField] private float minTemperature = 0.1f;
         [SerializeField] private int iterationsPerTemperature = 100;
         [SerializeField] private int maxIterationsPerFrame = 200;
-
-        private GhostTransformMemory _lastChange;
 
         public override IEnumerator Optimize(LevelState state, LevelStateMemory bestState)
         {
@@ -55,7 +44,7 @@ namespace Optimization
                         yield return null;
                         frameIteration = 0;
                     }
-                    UpdateState(state);
+                    state.MoveNext();
                     state.CalculateTotalMetric(metricWeight);
 
                     float deltaE = state.TotalMetric - currentState.TotalMetric;
@@ -74,8 +63,7 @@ namespace Optimization
                     }
                     else
                     {
-                        _lastChange.ghost.Position = _lastChange.position;
-                        _lastChange.ghost.rotation = _lastChange.rotation;
+                        state.MovePrev();
                     }
 
                     iteration++;
@@ -87,52 +75,6 @@ namespace Optimization
 #if LOG_OPTIMIZATIONS
             Debug.Log($"[SA] Optimization complete! Final Best Metric: {bestState.TotalMetric:F2}");
 #endif
-        }
-
-        private void UpdateState(LevelState state)
-        {
-            int changeType = Random.Range(0, 2);
-            FacilityGhost ghost = null;
-
-            switch (changeType)
-            {
-                case 0: // 위치 변경
-                    ghost = state.GetRandomFacility();
-                    _lastChange = new GhostTransformMemory()
-                    {
-                        ghost = ghost,
-                        position = ghost.Position,
-                        rotation = ghost.rotation
-                    };
-                    Vector3 newPosition = ghost.Position + new Vector3(Random.Range(-POSITION_DELTA, POSITION_DELTA), 0, Random.Range(-POSITION_DELTA, POSITION_DELTA));
-                    state.FacilityGhostManager.UpdatePosition(ghost, newPosition);
-                    break;
-
-                case 1: // 회전 변경
-                    ghost = state.GetRandomFacility();
-                    _lastChange = new GhostTransformMemory()
-                    {
-                        ghost = ghost,
-                        position = ghost.Position,
-                        rotation = ghost.rotation
-                    };
-                    float currentY = ghost.rotation.eulerAngles.y;
-                    float newY = currentY + Random.Range(-ROTATION_DELTA, ROTATION_DELTA);
-                    ghost.rotation = Quaternion.Euler(0, newY, 0);
-                    break;
-/*
-                case 2: // 시설 교환
-                    if (state.FacilityGhostManager.AllGhosts.Count > 1)
-                    {
-                        (FacilityGhost a, FacilityGhost b) = state.GetRandomTwoFacilities();
-                        Vector3 aPosition = a.Position;
-                        state.FacilityGhostManager.UpdatePosition(a, b.Position);
-                        state.FacilityGhostManager.UpdatePosition(b, aPosition);
-                        (a.rotation, b.rotation) = (b.rotation, a.rotation);
-                    }
-                    break;
-                    */
-            }
         }
     }
 }

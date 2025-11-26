@@ -15,7 +15,7 @@ namespace Optimization
             _totalMetric = state.TotalMetric;
             
             int myCount = _ghosts.Count;
-            int otherCount = state.FacilityGhostManager.AllGhosts.Count;
+            int otherCount = state.AllGhosts.Count;
 
             if (myCount > otherCount)
             {
@@ -31,7 +31,7 @@ namespace Optimization
 
             for (int i = 0; i < otherCount; i++)
             {
-                _ghosts[i].Init(state.FacilityGhostManager.AllGhosts[i]);
+                _ghosts[i].Init(state.AllGhosts[i]);
             }
         }
     }
