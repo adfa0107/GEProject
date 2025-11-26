@@ -169,6 +169,8 @@ namespace Core
 
         private void RemoveFacilitiesOnPath(LevelStateMemory state)
         {
+            int count = state.Ghosts.Count;
+
             foreach (string facilityName in _notOnPathFacilities)
             {
                 if (state.TryGetFacilities(facilityName, out IReadOnlyList<FacilityGhost> facilities))
@@ -182,6 +184,9 @@ namespace Core
                     }
                 }
             }
+#if LOG_GENERATE_LEVEL
+            Debug.Log($"Removed Facilities {count - state.Ghosts.Count}");
+#endif
         }
     }
 }
