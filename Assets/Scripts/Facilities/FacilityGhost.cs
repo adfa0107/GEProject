@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GLDL.Constraints;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -22,6 +23,8 @@ namespace Facilities
             get => _bounds.size;
             set => _bounds.size = value;
         }
+
+        public HashSet<string> tags;
         
         private Bounds _bounds;
 
@@ -37,6 +40,7 @@ namespace Facilities
             name = facility.name;
             Position = new Vector3(Random.Range(bounds.min.x, bounds.max.x), 0, Random.Range(bounds.min.z, bounds.max.z));
             rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
+            tags = facility.tags;
         }
         
         public void Init(FacilityGhost other)
@@ -44,6 +48,7 @@ namespace Facilities
             name = other.name;
             rotation = other.rotation;
             _bounds = other._bounds;
+            tags = other.tags;
         }
 
         public float GetOverlapVolume(FacilityGhost other)

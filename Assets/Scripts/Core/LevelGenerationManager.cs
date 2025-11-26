@@ -3,6 +3,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Facilities;
 using GLDL;
 using GLDL.Constraints;
 using LLM;
@@ -24,7 +25,7 @@ namespace Core
         [Header("References")]
         [SerializeField] private LLMConnector llmConnector;
         [SerializeField] private OptimizationEngine optimizer;
-        //[SerializeField] private FacilitySpawner facilitySpawner;
+        [SerializeField] private FacilitySpawner facilitySpawner;
 
 
         [Header("Optimization Settings")]
@@ -155,7 +156,7 @@ PlaceInRange|facility=medical_cart;minPosition=(-25,0,-25);maxPosition=(25,5,25)
 #if LOG_GENERATE_LEVEL
             Debug.Log("[LevelGen] Step 5: Spawning facilities in Unity scene");
 #endif
-            //facilitySpawner.SpawnFacilities(currentLevelState);
+            facilitySpawner.SpawnFacilities(bestState);
 
 #if LOG_GENERATE_LEVEL
             Debug.Log("[LevelGen] ========== Level Generation Complete! ==========");

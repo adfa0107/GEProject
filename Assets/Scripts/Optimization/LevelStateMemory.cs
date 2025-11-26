@@ -8,6 +8,8 @@ namespace Optimization
         private readonly List<FacilityGhost> _ghosts = new List<FacilityGhost>();
         private float _totalMetric;
         
+        public IReadOnlyList<FacilityGhost> Ghosts => _ghosts;
+        
         public float TotalMetric => _totalMetric;
 
         public void Update(LevelState state)

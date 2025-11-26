@@ -11,13 +11,13 @@ public class FacilityDatabase : ScriptableObject
     public class FacilityPrefabEntry
     {
         public string facilityType;
-        public List<string> tags = new List<string>();
+        public HashSet<string> tags = new HashSet<string>();
         public GameObject prefab;
     }
 
     [SerializeField] private List<FacilityPrefabEntry> facilityPrefabs = new List<FacilityPrefabEntry>();
 
-    public GameObject GetPrefabByType(string facilityType, List<string> tags)
+    public GameObject GetPrefabByType(string facilityType, HashSet<string> tags)
     {
         // 정확히 일치하는 타입과 태그 찾기
         foreach (var entry in facilityPrefabs)
@@ -54,7 +54,7 @@ public class FacilityDatabase : ScriptableObject
         return null;
     }
 
-    public void AddFacility(string facilityType, List<string> tags, GameObject prefab)
+    public void AddFacility(string facilityType, HashSet<string> tags, GameObject prefab)
     {
         var entry = new FacilityPrefabEntry
         {
