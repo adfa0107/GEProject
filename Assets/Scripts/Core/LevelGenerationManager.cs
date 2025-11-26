@@ -59,19 +59,8 @@ namespace Core
             Debug.Log($"[LevelGen] Step 1: Generating GLDL from prompt: '{userPrompt}'");
 #endif
         
-            //Task<string> gldlTask = llmConnector.GetResponse(PromptBuilder.BuildSystemPrompt(userPrompt));
-            //string gldlCode = await gldlTask;
-            string gldlCode = @"player = PredefinedFacility|position=(0,0,0);rotation=(0,0,0)
-ghost = NewFacility|count=10;tags=['enemy','ghost','undead'];dimensions=(1,2,1)
-bed = NewFacility|count=15;tags=['furniture','hospital'];dimensions=(2,1,3)
-wheelchair = NewFacility|count=10;tags=['furniture','hospital'];dimensions=(0.8,1.2,0.8)
-medical_cart = NewFacility|count=12;tags=['equipment','hospital'];dimensions=(1,1.5,0.7)
-cabinet = NewFacility|count=8;tags=['furniture','cover'];dimensions=(1.5,2,0.8)
-pillar = NewFacility|count=5;tags=['structure','cover'];dimensions=(1,3,1)
-PlaceInRange|facility=ghost;minPosition=(-25,0,-25);maxPosition=(25,5,25)
-PlaceInRange|facility=bed;minPosition=(-25,0,-25);maxPosition=(25,5,25)
-PlaceInRange|facility=wheelchair;minPosition=(-25,0,-25);maxPosition=(25,5,25)
-PlaceInRange|facility=medical_cart;minPosition=(-25,0,-25);maxPosition=(25,5,25)";
+            Task<string> gldlTask = llmConnector.GetResponse(PromptBuilder.BuildSystemPrompt(userPrompt, facilitySpawner.GetFacilityDatabase()));
+            string gldlCode = await gldlTask;
 
             if (string.IsNullOrEmpty(gldlCode))
             {
