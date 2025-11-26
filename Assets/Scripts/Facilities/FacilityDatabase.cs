@@ -26,14 +26,18 @@ public class FacilityDatabase : ScriptableObject
             {
                 // 태그가 포함되어 있으면 반환
                 bool tagsMatch = true;
-                foreach (var tag in entry.tags)
+                if (tags != null)
                 {
-                    if (!tags.Contains(tag))
+                    foreach (var tag in entry.tags)
                     {
-                        tagsMatch = false;
-                        break;
+                        if (!tags.Contains(tag))
+                        {
+                            tagsMatch = false;
+                            break;
+                        }
                     }
                 }
+                
 
                 if (tagsMatch && entry.prefab != null)
                 {

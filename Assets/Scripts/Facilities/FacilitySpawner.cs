@@ -86,7 +86,7 @@ namespace Facilities
             }
 
             // 디버그: 왜 안 찾아지는지 확인
-            Debug.LogWarning($"[Spawner] Prefab not found for {facility.name} with tags {string.Join(",", facility.tags)}");
+            Debug.LogWarning($"[Spawner] Prefab not found for {facility.name} with tags {(facility.tags != null ? string.Join(",", facility.tags) : null)}");
 
             // 그래도 없으면 기본 큐브 생성
             GameObject basicCube = new GameObject(facility.name);
@@ -97,14 +97,19 @@ namespace Facilities
             MeshRenderer meshRenderer = basicCube.AddComponent<MeshRenderer>();
             Material material = new Material(Shader.Find("Standard"));
 
-            if (facility.tags.Contains("enemy"))
-                material.color = Color.red;
-            else if (facility.tags.Contains("item"))
-                material.color = Color.green;
-            else if (facility.tags.Contains("obstacle"))
-                material.color = Color.gray;
-            else
+            if (facility.tags == null)
+            {
                 material.color = Color.white;
+            }
+            else
+            {
+                if (facility.tags.Contains("enemy"))
+                    material.color = Color.red;
+                else if (facility.tags.Contains("item"))
+                    material.color = Color.green;
+                else if (facility.tags.Contains("obstacle"))
+                    material.color = Color.gray;
+            }
 
             meshRenderer.material = material;
             basicCube.AddComponent<BoxCollider>();
