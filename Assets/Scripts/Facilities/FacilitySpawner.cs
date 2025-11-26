@@ -22,7 +22,7 @@ namespace Facilities
         [SerializeField] private Light sceneLight;
         [SerializeField] private bool autoSetupLighting = true;
 
-        private List<GameObject> spawnedObjects = new List<GameObject>();
+        private readonly List<GameObject> _spawnedObjects = new List<GameObject>();
     
         private void Awake()
         {
@@ -43,14 +43,13 @@ namespace Facilities
             {
                 // 1. Database에서 직접 찾기
                 GameObject prefab = null;
-                bool isCube = false;
-                if (facilityDatabase != null)
+                if (facilityDatabase is not null)
                 {
                     prefab = facilityDatabase.GetPrefabByType(facility.name, facility.tags);
                 }
 
                 // 2. 찾지 못했으면 태그 기반으로 찾기
-                if (prefab == null)
+                if (prefab is null)
                 {
                     if (facility.tags.Contains("enemy"))
                         prefab = facilityDatabase?.GetPrefabByType("enemy", facility.tags);
@@ -61,11 +60,10 @@ namespace Facilities
                 }
 
                 // 3. 그래도 없으면 기본 큐브
-                if (prefab == null)
+                if (prefab is null)
                 {
                     Debug.LogWarning($"[Spawner] Prefab not found for {facility.name}, creating basic cube");
                     prefab = basicCube;
-                    isCube = true;
                 }
 
                 GameObject instance = Instantiate(prefab, facility.Position, facility.rotation, levelParent);
@@ -73,17 +71,17 @@ namespace Facilities
 
                 // Facility 컴포넌트 설정
                 Facility facilityComponent = instance.GetComponent<Facility>();
-                if (facilityComponent == null)
+                if (facilityComponent is null)
                 {
                     facilityComponent = instance.AddComponent<Facility>();
                 }
 
                 facilityComponent.Initialize(facility);
 
-                spawnedObjects.Add(instance);
+                _spawnedObjects.Add(instance);
             }
 
-            Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
+            Debug.Log($"[Spawner] Successfully spawned {_spawnedObjects.Count} objects");
 
             // NavMesh 재구성
             RebuildNavMesh();
@@ -137,12 +135,12 @@ namespace Facilities
 
         private void ClearLevel()
         {
-            foreach (var obj in spawnedObjects)
+            foreach (var obj in _spawnedObjects)
             {
                 Destroy(obj);
             }
 
-            spawnedObjects.Clear();
+            _spawnedObjects.Clear();
         }
 
         private void RebuildNavMesh()

@@ -1,7 +1,7 @@
-using System;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using Facilities;
 using GLDL;
 using UnityEngine; // Assuming GLDL.Constraints namespace
 
@@ -9,7 +9,7 @@ namespace LLM
 {
     public static class PromptBuilder
     {
-        public static string BuildSystemPrompt(string userRequest)
+        public static string BuildSystemPrompt(string userRequest, FacilityDatabase facilityDatabase)
         {
             StringBuilder prompt = new StringBuilder();
 
@@ -52,6 +52,7 @@ namespace LLM
             prompt.AppendLine("- If min_pos/max_pos are not specified for PlaceInRange, use default values (min_pos=(-10,0,-10), max_pos=(10,0,10)).");
             prompt.AppendLine("- If axis is not specified for Alignment, use default value ('x').");
             prompt.AppendLine("- If the user asks for something that cannot be expressed in GLDL, respond with an empty GLDL code block.");
+            prompt.AppendLine($"{facilityDatabase.GetFacilityPrompt()}");
             prompt.AppendLine();
             prompt.AppendLine("--- User Request ---");
             prompt.AppendLine(userRequest);

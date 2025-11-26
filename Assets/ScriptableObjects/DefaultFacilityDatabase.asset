@@ -29,7 +29,7 @@ MonoBehaviour:
     - prop
     - puzzle_item
     prefab: {fileID: 1622143364611700, guid: 1ecade4a1e0e6bc4f9c2fb095cb6506d, type: 3}
-  - facilityType: corridor
+  - facilityType: furniture
     tags:
-    - hallway
+    - furniture
     prefab: {fileID: 1545613351524452, guid: 93d9062cf0e2ee54f955506597440c10, type: 3}

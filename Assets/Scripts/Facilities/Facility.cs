@@ -44,7 +44,7 @@ public class Facility : MonoBehaviour
     private void SetupEnemy()
     {
         // Collider 추가
-        if (GetComponent<Collider>() == null)
+        if (GetComponent<Collider>() is null)
         {
             GetComponent<BoxCollider>();
         }

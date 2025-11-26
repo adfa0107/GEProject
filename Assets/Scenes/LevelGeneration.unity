@@ -168,7 +168,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   metricWeight: {fileID: 11400000, guid: e331dcc0326678c4baba886efa1276fc, type: 2}
-  gridResolution: 1
   maxOptimizationIterations: 10000
   initialTemperature: 1000
   coolingRate: 0.995
@@ -220,6 +219,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ea34e328553f9c418828724835fc879, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  showGizmos: 1
+  gizmoColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
 --- !u!114 &453171114
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -232,6 +233,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 031f45d7ede785c44930f69b31d5fa4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  facilityDatabase: {fileID: 11400000, guid: deef959f2e6965041b79966d1398e4da, type: 2}
+  basicCube: {fileID: 2365309957595569878, guid: f7150fc1ee044fa4687fb26bc80bdf89, type: 3}
+  levelParent: {fileID: 1030337035}
+  useObjectPooling: 0
+  sceneLight: {fileID: 705507994}
+  autoSetupLighting: 1
 --- !u!1 &570735923
 GameObject:
   m_ObjectHideFlags: 0
@@ -283,6 +290,7 @@ MonoBehaviour:
     m_Extent: {x: 25, y: 0, z: 25}
   llmConnector: {fileID: 11400000, guid: eff14f832adbd8641a59aca8ead536b7, type: 2}
   optimizer: {fileID: 172450824}
+  facilitySpawner: {fileID: 0}
   enableOptimization: 1
 --- !u!1 &705507993
 GameObject:
