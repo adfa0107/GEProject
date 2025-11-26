@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Facilities;
 using GLDL;
+using Optimization.SparsityMetric;
 using UnityEngine;
 using UnityEngine.Profiling;
 
@@ -13,7 +14,7 @@ namespace Optimization
         private List<Constraint> _constraints = null;
         
         private readonly FacilityGhostManager _facilityGhostManager = new FacilityGhostManager();
-        
+        private readonly DelaunayTriangulation _delaunayTriangulation = new DelaunayTriangulation();
         
         public float TotalMetric { get; private set; }
         public FacilityGhostManager FacilityGhostManager => _facilityGhostManager;
@@ -22,6 +23,7 @@ namespace Optimization
         {
             _constraints = new List<Constraint>();
             _facilityGhostManager.Init(bounds, gridResolution);
+            _delaunayTriangulation.Initialize(bounds);
         }
 
         public void AddConstraint(Constraint constraint)
@@ -88,25 +90,7 @@ namespace Optimization
 
         private float CalculateSparsityMetric()
         {
-            float maxMinDistance = 0f;
-            ConcurrentBag<float> minDistances = new ConcurrentBag<float>();
-
-            Parallel.For(0, _facilityGhostManager.CellX * _facilityGhostManager.CellZ, (i) =>
-            {
-                int x = i % _facilityGhostManager.CellX;
-                int z = i / _facilityGhostManager.CellX;
-                minDistances.Add(_facilityGhostManager.GetDistanceToNearestGhost(x, z));
-            });
-
-            foreach (float minDistance in minDistances)
-            {
-                if (minDistance > maxMinDistance)
-                {
-                    maxMinDistance = minDistance;
-                }
-            }
-            
-            return maxMinDistance;
+            return _delaunayTriangulation.GetMaxRadius(_facilityGhostManager.AllGhosts);
         }
     }
 }

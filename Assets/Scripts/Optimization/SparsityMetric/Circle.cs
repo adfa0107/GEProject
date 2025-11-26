@@ -36,7 +36,7 @@ namespace Optimization.SparsityMetric
         {
             return (point - center).sqrMagnitude < sqrRadius;
         }
-
+        
         public bool IsInBounds(Bounds bounds)
         {
             float dMaxX = bounds.max.x - center.x;

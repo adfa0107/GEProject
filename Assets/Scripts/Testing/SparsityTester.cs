@@ -1,11 +1,10 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+using System.Text;
 using Optimization.SparsityMetric;
 using UnityEngine;
-using UnityEngine.Profiling;
-using UnityEngine.Serialization;
 using Debug = UnityEngine.Debug;
 using Random = UnityEngine.Random;
 
@@ -19,6 +18,7 @@ namespace Testing
         [SerializeField] private Bounds bounds;
         [SerializeField] private float gridResolution;
         [SerializeField] private int repeatCount;
+        [SerializeField] private int deleteIndex;
         
         [Space(10)]
         [Header("Random")]
@@ -29,10 +29,10 @@ namespace Testing
         [Header("Debug")]
         [SerializeField] private bool debugMode;
         [Header("Delaunay Triangulation")]
-        [SerializeField] private Color triangle = Color.green;
-        [SerializeField] private Color circle = Color.yellow;
-        [SerializeField] private Color badCircle = Color.red;
-        [SerializeField] private Color maxCircle = Color.cyan;
+        [SerializeField] private Color triangleColor = Color.green;
+        [SerializeField] private Color circleColor = Color.yellow;
+        [SerializeField] private Color badCircleColor = Color.red;
+        [SerializeField] private Color maxCircleColor = Color.cyan;
         [Header("Grid Point")] 
         [SerializeField] private Color maxGirdCircle = Color.magenta;
         
@@ -51,15 +51,18 @@ namespace Testing
             {
                 GameObject @object = Instantiate(baseObject);
                 @object.SetActive(true);
+                @object.name = i.ToString();
                 _objects.Add(@object);
             }
+            
+            _triangulation.Initialize(bounds);
         }
 
         private void Update()
         {
             if (debugMode)
             {
-                _triangulation.DebugDraw(triangle, circle, badCircle, maxCircle, Time.deltaTime);
+                _triangulation.DebugDraw(triangleColor, circleColor, badCircleColor, maxCircleColor, Time.deltaTime);
                 _girdPoint.DebugDraw(maxGirdCircle, Time.deltaTime);
             }
         }
@@ -77,26 +80,26 @@ namespace Testing
             }
         }
 
-        [ContextMenu("Initialize Delaunay")]
-        private void InitializeDelaunay()
+        [ContextMenu("Calculate Delaunay Triangulation")]
+        private (float sqrDistance, long ticks) CalculateDelaunayTriangulation()
         {
             Stopwatch stopwatch = new Stopwatch();
             stopwatch.Start();
-            float sqrDistance = _triangulation.Initialize(_objects, bounds);
+            float sqrDistance = _triangulation.GetMaxRadius(_objects);
             stopwatch.Stop();
             
-            Debug.Log($"[Delaunay Triangulation] {Mathf.Sqrt(sqrDistance)} Distance with {stopwatch.ElapsedTicks} ticks");
+            return (sqrDistance, stopwatch.ElapsedTicks);
         }
 
-        [ContextMenu("Initialize Grid Point")]
-        private void InitializeGridPoint()
+        [ContextMenu("Calculate Grid Points")]
+        private (float sqrDistance, long ticks) CalculateGridPoint()
         {
             Stopwatch stopwatch = new Stopwatch();
             stopwatch.Start();
             float sqrDistance = _girdPoint.Initialize(_objects, bounds, gridResolution);
             stopwatch.Stop();
-            
-            Debug.Log($"[GridPoint] {Mathf.Sqrt(sqrDistance)} Distance with {stopwatch.ElapsedTicks} ticks");
+
+            return (sqrDistance, stopwatch.ElapsedTicks);
         }
 
         [ContextMenu("Reset Delaunay")]
@@ -104,23 +107,86 @@ namespace Testing
         {
             _triangulation.Reset();
         }
-
-        [ContextMenu("Repeat Generation")]
-        private void RepeatGeneration()
+        
+        [ContextMenu("Calculate")]
+        private void Calculate()
         {
-            for (int i = 0; i < repeatCount; i++)
+            ResetDelaunay();
+            RandomizePositions();
+            (float delaunaySqrDistance, long delaunayTicks) = CalculateDelaunayTriangulation();
+            (float girdPointSqrDistance, long girdPointTicks) = CalculateGridPoint();
+            
+            Debug.Log($"[Delaunay Triangulation] Result: {Mathf.Sqrt(delaunaySqrDistance)}, Ticks: {delaunayTicks}");
+            Debug.Log($"[Grid Point] Result: {Mathf.Sqrt(girdPointSqrDistance)}, Ticks: {girdPointTicks}");
+        }
+
+        [ContextMenu("Find GirdPoint Win Iteration")]
+        private void FindGirdPointWinIteration()
+        {
+            float delaunaySqrDistance = 1f, gridPointSqrDistance = 0f;
+            long delaunayTicks = 0, gridPointTicks = 0;
+            int i = 0;
+
+            while (delaunaySqrDistance > gridPointSqrDistance && i < 1000)
             {
-                Generation();
+                i++;
+                ResetDelaunay();
+                RandomizePositions();
+                (delaunaySqrDistance, delaunayTicks) = CalculateDelaunayTriangulation();
+                (gridPointSqrDistance, gridPointTicks) = CalculateGridPoint();
+            }
+
+            if (i == 1000)
+            {
+                Debug.Log("No Gird Point Win Iteration in 1000 Iterations");
+            }
+            else
+            {
+                Debug.Log($"[Delaunay Triangulation] Result: {Mathf.Sqrt(delaunaySqrDistance)}, Ticks: {delaunayTicks}");
+                Debug.Log($"[Grid Point] Result: {Mathf.Sqrt(gridPointSqrDistance)}, Ticks: {gridPointTicks}");
             }
         }
-        
-        [ContextMenu("Generation")]
-        private void Generation()
+
+        [ContextMenu("Repeat Calculate")]
+        private void RepeatCalculate()
         {
-            RandomizePositions();
-            InitializeDelaunay();
-            InitializeGridPoint();
-            ResetDelaunay();
+            List<(int, float)> gridPointWinIterations = new List<(int, float)>();
+            float sum = 0f;
+            long totalDelaunayTicks = 0;
+            long totlaGridPointTicks = 0;
+            
+            for (int i = 1; i <= repeatCount; i++)
+            {
+                ResetDelaunay();
+                RandomizePositions();
+                (float delaunaySqrDistance, long delaunayTicks) = CalculateDelaunayTriangulation();
+                (float girdPointSqrDistance, long girdPointTicks) = CalculateGridPoint();
+                
+                totalDelaunayTicks += delaunayTicks;
+                totlaGridPointTicks += girdPointTicks;
+                
+                //Debug.Log($"Iteration#{i}");
+                //Debug.Log($"[Delaunay Triangulation] Result: {Mathf.Sqrt(delaunaySqrDistance)}, Ticks: {delaunayTicks}");
+                //Debug.Log($"[Grid Point] Result: {Mathf.Sqrt(girdPointSqrDistance)}, Ticks: {girdPointTicks}");
+                if (girdPointSqrDistance > delaunaySqrDistance)
+                {
+                    float diff = Mathf.Sqrt(girdPointSqrDistance) - Mathf.Sqrt(delaunaySqrDistance);
+                    gridPointWinIterations.Add((i, diff));
+                    sum += diff;
+                }
+            }
+            
+            StringBuilder result = new StringBuilder();
+            
+            result.AppendLine($"Average Delaunay Triangulation Ticks: {(double)totalDelaunayTicks / repeatCount}, Avg Grid Point Ticks: {(double)totlaGridPointTicks / repeatCount}");
+            result.AppendLine($"Grid Point Win Iteration {gridPointWinIterations.Count}/{repeatCount} with Average Diff {sum / gridPointWinIterations.Count}");
+
+            foreach ((int i, float diff) in gridPointWinIterations)
+            {
+                result.Append($"#{i} diff: {diff}, ");
+            }
+            
+            Debug.Log(result);
         }
     }
 }

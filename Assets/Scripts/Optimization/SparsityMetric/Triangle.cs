@@ -5,9 +5,9 @@ namespace Optimization.SparsityMetric
 {
     public readonly struct Triangle : IEquatable<Triangle>
     {
-        private readonly Vector3 _a;
-        private readonly Vector3 _b;
-        private readonly Vector3 _c;
+        public readonly Vector3 a;
+        public readonly Vector3 b;
+        public readonly Vector3 c;
 
         public readonly Edge ab;
         public readonly Edge bc;
@@ -17,13 +17,13 @@ namespace Optimization.SparsityMetric
 
         public Triangle(Vector3 a, Vector3 b, Vector3 c, out bool isValid)
         {
-            a.y = 0;
-            b.y = 0;
-            c.y = 0;
+            //a.y = 0;
+            //b.y = 0;
+            //c.y = 0;
             
-            _a = a;
-            _b = b;
-            _c = c;
+            this.a = a;
+            this.b = b;
+            this.c = c;
 
             ab = new Edge(a, b);
             bc = new Edge(b, c);
@@ -52,22 +52,25 @@ namespace Optimization.SparsityMetric
 
         public bool IsSubTriangle(Triangle other)
         {
-            return other._a == _a || other._a == _b || other._a == _c || 
-                   other._b == _a || other._b == _b || other._b == _c ||
-                   other._c == _a || other._c == _b || other._c == _c;
+            return IsContain(other.a) || IsContain(other.b) || IsContain(other.c);
+        }
+
+        public bool IsContain(Vector3 point)
+        {
+            return a == point || b == point || c == point;
         }
 
         public void DebugDraw(Color triangleColor, Color circleColor, float duration)
         {
-            Debug.DrawLine(_a, _b, triangleColor, duration);
-            Debug.DrawLine(_b, _c, triangleColor, duration);
-            Debug.DrawLine(_c, _a, triangleColor, duration);
+            Debug.DrawLine(a, b, triangleColor, duration);
+            Debug.DrawLine(b, c, triangleColor, duration);
+            Debug.DrawLine(c, a, triangleColor, duration);
             circumCircle.DebugDraw(circleColor, duration);
         }
 
         public bool Equals(Triangle other)
         {
-            return _a.Equals(other._a) && _b.Equals(other._b) && _c.Equals(other._c) && ab.Equals(other.ab) && bc.Equals(other.bc) && ca.Equals(other.ca) && circumCircle.Equals(other.circumCircle);
+            return a.Equals(other.a) && b.Equals(other.b) && c.Equals(other.c) && ab.Equals(other.ab) && bc.Equals(other.bc) && ca.Equals(other.ca) && circumCircle.Equals(other.circumCircle);
         }
 
         public override bool Equals(object obj)
@@ -77,7 +80,7 @@ namespace Optimization.SparsityMetric
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(_a, _b, _c, ab, bc, ca, circumCircle);
+            return HashCode.Combine(a, b, c, ab, bc, ca, circumCircle);
         }
     }
 }

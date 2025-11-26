@@ -134,23 +134,5 @@ namespace Optimization
                     */
             }
         }
-
-        private void Update()
-        {
-            LevelState state = GetLevelState(new Bounds(Vector3.zero, Vector3.one * 50), new List<Constraint>());
-            int cellX = state.FacilityGhostManager.CellX;
-            int cellZ = state.FacilityGhostManager.CellZ;
-            Func<int, int, Vector3> getGridPosition = state.FacilityGhostManager.GetGridPosition;
-            
-            for (int i = 0; i < cellX; i++)
-            {
-                Debug.DrawLine(getGridPosition(i, 0), getGridPosition(i, cellZ - 1), Color.green);
-            }
-            
-            for (int i = 0; i < state.FacilityGhostManager.CellZ; i++)
-            {
-                Debug.DrawLine(getGridPosition(0, i), getGridPosition(cellX - 1, i), Color.green);
-            }
-        }
     }
 }

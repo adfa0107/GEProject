@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Facilities;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Optimization.SparsityMetric
@@ -7,61 +9,83 @@ namespace Optimization.SparsityMetric
     {
         private readonly HashSet<Triangle> _triangles = new HashSet<Triangle>(128);
         private readonly HashSet<Triangle> _badTriangles = new HashSet<Triangle>(128);
-        private readonly Dictionary<Edge, int> _edges = new Dictionary<Edge, int>(128);
+        private readonly Dictionary<Edge, int> _edgeCounter = new Dictionary<Edge, int>(128);
         
         private Bounds _bounds;
 
-        private Triangle _maxRadiusTriangle;
+        private Circle _maxRadiusCircle;
+        private Triangle _superTriangle;
         
-        public IReadOnlyCollection<Triangle> Triangles => _triangles;
-
-        public float Initialize(IReadOnlyList<GameObject> points, Bounds bounds)
+        public void Initialize(Bounds bounds)
         {
             _bounds = bounds;
-            Triangle superTriangle = CreateSuperTriangle(bounds);
-            _triangles.Add(superTriangle);
-            foreach (GameObject point in points)
+        }
+
+        public float GetMaxRadius(IReadOnlyList<FacilityGhost> ghosts)
+        {
+            Reset();
+            _superTriangle = CreateSuperTriangle(_bounds);
+            _triangles.Add(_superTriangle);
+
+            foreach (FacilityGhost ghost in ghosts)
             {
-                AddPointInInit(point.transform.position);
+                AddPoint(ghost.Position);
             }
-            RemoveSuperTriangle(superTriangle);
-            _maxRadiusTriangle = GetMaxRadius();
+
+            _maxRadiusCircle = GetMaxRadiusCircle();
+
+            return Mathf.Sqrt(_maxRadiusCircle.sqrRadius);
+        }
+
+        public float GetMaxRadius(IReadOnlyList<GameObject> objects)
+        {
+            Reset();
+            _superTriangle = CreateSuperTriangle(_bounds);
+            _triangles.Add(_superTriangle);
             
-            return _maxRadiusTriangle.circumCircle.sqrRadius;
+            foreach (GameObject @object in objects)
+            {
+                AddPoint(@object.transform.position);
+            }
+            
+            _maxRadiusCircle = GetMaxRadiusCircle();
+            
+            return _maxRadiusCircle.sqrRadius;
         }
 
         public void Reset()
         {
             _triangles.Clear();
             _badTriangles.Clear();
-            _edges.Clear();
+            _edgeCounter.Clear();
         }
 
-        public Triangle GetMaxRadius()
+        public Circle GetMaxRadiusCircle()
         {
-            float maxSqrRadius = float.MinValue;
-            Triangle maxTriangle = new Triangle();
+            Circle maxCircle = new Circle();
             
             foreach (Triangle triangle in _triangles)
             {
-                if (maxSqrRadius < triangle.circumCircle.sqrRadius && triangle.circumCircle.IsInBounds(_bounds))
+                if (!triangle.IsSubTriangle(_superTriangle) && maxCircle.sqrRadius < triangle.circumCircle.sqrRadius && triangle.circumCircle.IsInBounds(_bounds))
                 {
-                    maxTriangle = triangle;
-                    maxSqrRadius = triangle.circumCircle.sqrRadius;
+                    maxCircle = triangle.circumCircle;
                 }
             }
             
-            return maxTriangle;
+            return maxCircle;
         }
 
         public void DebugDraw(Color triangleColor, Color circleColor, Color badCircleColor, Color maxCircleColor, float duration)
         {
             foreach (Triangle triangle in _triangles)
             {
-                triangle.DebugDraw(triangleColor,triangle.circumCircle.IsInBounds(_bounds) ? circleColor : badCircleColor, duration);
+                if (!triangle.IsSubTriangle(_superTriangle))
+                {
+                    triangle.DebugDraw(triangleColor,triangle.circumCircle.IsInBounds(_bounds) ? circleColor : badCircleColor, duration);
+                }
             }
             
-            _maxRadiusTriangle.circumCircle.DebugDraw(maxCircleColor, duration);
+            _maxRadiusCircle.DebugDraw(maxCircleColor, duration);
         }
         
         private Triangle CreateSuperTriangle(Bounds bounds)
@@ -71,11 +95,13 @@ namespace Optimization.SparsityMetric
                 new Vector3(bounds.max.x + bounds.size.x, 0, bounds.min.z),
                 new Vector3(bounds.min.x, 0, bounds.max.z + bounds.size.z), out bool _);
         }
-
-        private void AddPointInInit(Vector3 point)
+        
+        private void AddPoint(Vector3 point)
         {
+            point.y = 0;
+            
             _badTriangles.Clear();
-            _edges.Clear();
+            _edgeCounter.Clear();
             
             foreach (Triangle triangle in _triangles)
             {
@@ -93,36 +119,18 @@ namespace Optimization.SparsityMetric
                 CountEdge(badTriangle.ca);
             }
 
-            foreach (Edge edge in _edges.Keys)
+            foreach (Edge edge in _edgeCounter.Keys)
             {
-                if (_edges[edge] == 1)
+                if (_edgeCounter[edge] == 1)
                 {
                     _triangles.Add(new Triangle(point, edge.a, edge.b, out bool _));
                 }
             }
         }
 
-        private void RemoveSuperTriangle(Triangle superTriangle)
-        {
-            _badTriangles.Clear();
-            
-            foreach (Triangle triangle in _triangles)
-            {
-                if (triangle.IsSubTriangle(superTriangle))
-                {
-                    _badTriangles.Add(triangle);
-                }
-            }
-
-            foreach (Triangle badTriangle in _badTriangles)
-            {
-                _triangles.Remove(badTriangle);
-            }
-        }
-
         private void CountEdge(Edge edge)
         {
-            _edges[edge] = _edges.GetValueOrDefault(edge, 0) + 1;
+            _edgeCounter[edge] = _edgeCounter.GetValueOrDefault(edge, 0) + 1;
         }
     }
 }

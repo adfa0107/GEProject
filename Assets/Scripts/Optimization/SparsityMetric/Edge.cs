@@ -16,7 +16,7 @@ namespace Optimization.SparsityMetric
 
         public bool Equals(Edge other)
         {
-            return a.Equals(other.a) && b.Equals(other.b);
+            return a.Equals(other.a) && b.Equals(other.b) || a.Equals(other.b) && b.Equals(other.a);
         }
 
         public override bool Equals(object obj)

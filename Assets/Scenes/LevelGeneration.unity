@@ -174,7 +174,7 @@ MonoBehaviour:
   coolingRate: 0.995
   minTemperature: 0.1
   iterationsPerTemperature: 100
-  maxIterationsPerFrame: 300
+  maxIterationsPerFrame: 100
 --- !u!1 &453171111
 GameObject:
   m_ObjectHideFlags: 0
