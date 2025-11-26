@@ -1,5 +1,6 @@
 #define LOG_GENERATE_LEVEL
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -26,14 +27,16 @@ namespace Core
         [SerializeField] private LLMConnector llmConnector;
         [SerializeField] private OptimizationEngine optimizer;
         [SerializeField] private FacilitySpawner facilitySpawner;
-        [SerializeField] private PathGenerator pathGenerator;
 
         [Header("Optimization Settings")]
 
         [SerializeField] private bool enableOptimization = true;
+        
+        [SerializeField] private Renderer plainRenderer;
 
         private readonly List<Constraint> _constraints = new List<Constraint>();
         private readonly HashSet<string> _notOnPathFacilities = new HashSet<string>();
+        private Path _path = new Path();
 
         void Awake()
         {
@@ -44,8 +47,6 @@ namespace Core
                 optimizer = FindObjectOfType<OptimizationEngine>(); // Optimizer is a MonoBehaviour
             if (facilitySpawner == null)
                 facilitySpawner = FindObjectOfType<FacilitySpawner>();
-            if (pathGenerator == null)
-                pathGenerator = FindObjectOfType<PathGenerator>();
 
             Debug.Log("[LevelGen] All references initialized.");
         }
@@ -106,8 +107,10 @@ namespace Core
             LevelStateMemory bestState = new LevelStateMemory();
             
             _notOnPathFacilities.Clear();
+            _path.Init(0.9f, 1.0f);
+            plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(levelBounds);
             
-            state.Init(levelBounds, pathGenerator.GeneratePath(levelBounds));
+            state.Init(levelBounds, _path);
 
             foreach (Constraint constraint in _constraints)
             {
@@ -177,7 +180,7 @@ namespace Core
                 {
                     foreach (FacilityGhost facility in facilities)
                     {
-                        if (state.IsOnPath(facility.Position))
+                        if (state.Path.IsOnPath(facility.Position))
                         {
                             state.DeleteFacility(facility);
                         }

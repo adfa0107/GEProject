@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Core;
 using Facilities;
 using GLDL;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace Optimization
     {
         private readonly List<FacilityGhost> _ghosts = new List<FacilityGhost>();
         private Dictionary<string, List<FacilityGhost>> _nameCache;
-        private HashSet<Vector2Int> _pathData;
+        public Path Path { get; private set; }
         private float _totalMetric;
         
         public IReadOnlyList<FacilityGhost> Ghosts => _ghosts;
@@ -20,7 +21,7 @@ namespace Optimization
         {
             _totalMetric = state.TotalMetric;
             _nameCache = state.NameCache;
-            _pathData = state.PathData;
+            Path = state.Path;
             
             int myCount = _ghosts.Count;
             int otherCount = state.AllGhosts.Count;
@@ -57,12 +58,6 @@ namespace Optimization
             {
                 ghostsList.Remove(ghost);
             }
-        }
-        
-        public bool IsOnPath(Vector3 position)
-        {
-            Vector2Int pos = new Vector2Int(Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.z));
-            return _pathData.Contains(pos);
         }
     }
 }

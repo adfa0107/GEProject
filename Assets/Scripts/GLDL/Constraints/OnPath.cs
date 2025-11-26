@@ -50,7 +50,7 @@ namespace GLDL.Constraints
                 // "OnPath" 제약인데 실제로는 "Not On Path" (길 위에 있으면 안됨) 의도를 가진 경우
                 // 사용자가 "No trees on path" -> "OnPath(tree)" 제약을 생성했다고 가정하면
                 // 길 위에 있을 때 페널티를 부여해야 함.
-                if (state.IsOnPath(facility.Position))
+                if (state.Path.IsOnPath(facility.Position))
                 {
                     penalty += 1000f; // 강력한 페널티 (길 위에 있지 마라!)
                 }

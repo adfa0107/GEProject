@@ -1,6 +1,7 @@
 #define PROFILER_LEVEL_STATE
 
 using System.Collections.Generic;
+using Core;
 using Facilities;
 using GLDL;
 using GLDL.Constraints;
@@ -18,7 +19,6 @@ namespace Optimization
         private readonly List<FacilityGhost> _newGhosts = new List<FacilityGhost>();
         private readonly Dictionary<string, List<FacilityGhost>> _nameCache = new Dictionary<string, List<FacilityGhost>>();
         private readonly List<GhostTransformMemory> _transformMemories = new List<GhostTransformMemory>();
-        private HashSet<Vector2Int> _pathData;
         
         private bool _bIsPositionChanged = false;
         private bool _bCanMovePrev = false;
@@ -26,7 +26,7 @@ namespace Optimization
         private float _clusterDegree = 0f;
         private float _sparsity = 0f;
         private Vector3 _positionDelta = Vector3.zero;
-        private float _rotationDelta = 30.0f;
+        private readonly float _rotationDelta = 30.0f;
         
         private Bounds _bounds;
         
@@ -34,17 +34,17 @@ namespace Optimization
         
         public IReadOnlyList<FacilityGhost> AllGhosts => _allGhosts;
         public Dictionary<string, List<FacilityGhost>> NameCache => _nameCache;
-        public HashSet<Vector2Int> PathData => _pathData;
+        public Path Path { get; private set; }
         
         public float TotalMetric { get; private set; }
 
-        public void Init(Bounds bounds, HashSet<Vector2Int> pathData)
+        public void Init(Bounds bounds, Path path)
         {
             _delaunayTriangulation.Initialize(bounds);
             _bIsPositionChanged = true;
             _bounds = bounds;
             _positionDelta = _bounds.size * 0.02f;
-            _pathData = pathData;
+            Path = path;
         }
 
         public void AddConstraint(Constraint constraint)
@@ -68,12 +68,6 @@ namespace Optimization
                 AddGhost(ghost);
                 _newGhosts.Add(ghost);
             }
-        }
-
-        public bool IsOnPath(Vector3 position)
-        {
-            Vector2Int pos = new Vector2Int(Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.z));
-            return _pathData.Contains(pos);
         }
 
         public bool TryGetFacilities(string name, out IReadOnlyList<FacilityGhost> ghosts)
