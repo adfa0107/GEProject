@@ -1,7 +1,11 @@
+#define USE_PROFILER_DELAUNAY
+
 using System.Collections.Generic;
 using Facilities;
-using Unity.VisualScripting;
 using UnityEngine;
+#if USE_PROFILER_DELAUNAY
+using UnityEngine.Profiling;
+#endif
 
 namespace Optimization.SparsityMetric
 {
@@ -29,7 +33,13 @@ namespace Optimization.SparsityMetric
 
             foreach (FacilityGhost ghost in ghosts)
             {
+#if USE_PROFILER_DELAUNAY
+                Profiler.BeginSample("AddPoint");
+#endif
                 AddPoint(ghost.Position);
+#if USE_PROFILER_DELAUNAY
+                Profiler.EndSample();
+#endif
             }
 
             _maxRadiusCircle = GetMaxRadiusCircle();
@@ -60,21 +70,6 @@ namespace Optimization.SparsityMetric
             _edgeCounter.Clear();
         }
 
-        public Circle GetMaxRadiusCircle()
-        {
-            Circle maxCircle = new Circle();
-            
-            foreach (Triangle triangle in _triangles)
-            {
-                if (!triangle.IsSubTriangle(_superTriangle) && maxCircle.sqrRadius < triangle.circumCircle.sqrRadius && triangle.circumCircle.IsInBounds(_bounds))
-                {
-                    maxCircle = triangle.circumCircle;
-                }
-            }
-            
-            return maxCircle;
-        }
-
         public void DebugDraw(Color triangleColor, Color circleColor, Color badCircleColor, Color maxCircleColor, float duration)
         {
             foreach (Triangle triangle in _triangles)
@@ -98,11 +93,20 @@ namespace Optimization.SparsityMetric
         
         private void AddPoint(Vector3 point)
         {
+#if USE_PROFILER_DELAUNAY
+            Profiler.BeginSample("Initialize");
+#endif
             point.y = 0;
             
             _badTriangles.Clear();
             _edgeCounter.Clear();
-            
+#if USE_PROFILER_DELAUNAY
+            Profiler.EndSample();
+#endif
+          
+#if USE_PROFILER_DELAUNAY
+            Profiler.BeginSample("FindBadTriangles");
+#endif
             foreach (Triangle triangle in _triangles)
             {
                 if (triangle.circumCircle.Contains(point))
@@ -110,7 +114,13 @@ namespace Optimization.SparsityMetric
                     _badTriangles.Add(triangle);
                 }
             }
+#if USE_PROFILER_DELAUNAY
+            Profiler.EndSample();
+#endif
 
+#if USE_PROFILER_DELAUNAY
+            Profiler.BeginSample("RemoveBadTriangles");
+#endif
             foreach (Triangle badTriangle in _badTriangles)
             {
                 _triangles.Remove(badTriangle);
@@ -118,7 +128,13 @@ namespace Optimization.SparsityMetric
                 CountEdge(badTriangle.bc);
                 CountEdge(badTriangle.ca);
             }
+#if USE_PROFILER_DELAUNAY
+            Profiler.EndSample();
+#endif
 
+#if USE_PROFILER_DELAUNAY
+            Profiler.BeginSample("AddNewTriangles");
+#endif
             foreach (Edge edge in _edgeCounter.Keys)
             {
                 if (_edgeCounter[edge] == 1)
@@ -126,6 +142,24 @@ namespace Optimization.SparsityMetric
                     _triangles.Add(new Triangle(point, edge.a, edge.b, out bool _));
                 }
             }
+#if USE_PROFILER_DELAUNAY
+            Profiler.EndSample();
+#endif
+        }
+        
+        private Circle GetMaxRadiusCircle()
+        {
+            Circle maxCircle = new Circle();
+            
+            foreach (Triangle triangle in _triangles)
+            {
+                if (!triangle.IsSubTriangle(_superTriangle) && maxCircle.sqrRadius < triangle.circumCircle.sqrRadius && triangle.circumCircle.IsInBounds(_bounds))
+                {
+                    maxCircle = triangle.circumCircle;
+                }
+            }
+            
+            return maxCircle;
         }
 
         private void CountEdge(Edge edge)
