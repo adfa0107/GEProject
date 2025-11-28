@@ -18,15 +18,19 @@ namespace Core
             {
                 Random.InitState(seed.Value);
             }
-            _xOffset = Random.Range(0f, 10000f);
-            _zOffset = Random.Range(0f, 10000f);
             _pathThreshold = pathThreshold;
             _scale = scale;
         }
 
+        public void Regenerate()
+        {
+            _xOffset = Random.Range(0f, 10000f);
+            _zOffset = Random.Range(0f, 10000f);
+        }
+
         public bool IsOnPath(Vector3 position)
         {
-            float noise = Mathf.PerlinNoise((position.x + _xOffset) * _scale, (position.z + _zOffset) * _scale);
+            float noise = Mathf.PerlinNoise(position.x / _scale + _xOffset , position.z / _scale + _zOffset);
             return 1f - Mathf.Abs(noise * 2f - 1f) > _pathThreshold;
         }
 

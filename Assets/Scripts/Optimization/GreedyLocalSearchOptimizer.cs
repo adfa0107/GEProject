@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Facilities;
 using GLDL;
 using UnityEngine;
 
@@ -25,182 +26,174 @@ namespace Optimization
         [SerializeField] private float rotationStepDegrees = 15f;
 
         [SerializeField] private bool logDebug = true;
+        
+        private int _frameIteration;
+        private int _totalIteration;
 
-        public override IEnumerator Optimize(LevelState initialState, List<Constraint> constraints, System.Action<LevelState> onComplete)
+        private Vector3[] _posOffsets;
+        private float[] _rotOffsets;
+
+        public override IEnumerator Optimize(LevelState initialState, LevelStateMemory bestState)
         {
-            if (initialState == null || initialState.Facilities == null || initialState.Facilities.Count == 0)
+            _frameIteration = 0;
+            _totalIteration = 0;
+            
+            if (initialState == null || initialState.AllGhosts == null || initialState.AllGhosts.Count == 0 || bestState == null)
             {
                 Debug.LogWarning("[GreedyLocalSearch] Initial state is null or empty. Returning initial state.");
-                onComplete?.Invoke(initialState);
                 yield break;
             }
-
-            if (metricCalculator == null)
-            {
-                Debug.LogError("[GreedyLocalSearch] MetricCalculator is missing.");
-                onComplete?.Invoke(initialState);
-                yield break;
-            }
-
-            constraints ??= new List<Constraint>();
-
+            
             if (logDebug)
                 Debug.Log("[GreedyLocalSearch] Building greedy initial layout...");
 
-            LevelState greedyState = BuildGreedyInitialState(initialState, constraints);
+            yield return BuildGreedyInitialState(initialState);
 
             if (logDebug)
-                Debug.Log($"[GreedyLocalSearch] Greedy init metric = {greedyState.totalMetric:F2}. Starting local search...");
+                Debug.Log($"[GreedyLocalSearch] Greedy init metric = {initialState.TotalMetric:F2}. Starting local search...");
 
-            LevelState refinedState = RunLocalSearch(greedyState, constraints);
+            yield return RunLocalSearch(initialState, bestState);
 
             if (logDebug)
-                Debug.Log($"[GreedyLocalSearch] Local search finished. Final metric = {refinedState.totalMetric:F2}");
-
-            onComplete?.Invoke(refinedState);
-            yield break;
+                Debug.Log($"[GreedyLocalSearch] Local search finished. Final metric = {bestState.TotalMetric:F2}");
         }
 
-        private LevelState BuildGreedyInitialState(LevelState templateState, List<Constraint> constraints)
+        private IEnumerator BuildGreedyInitialState(LevelState state)
         {
-            LevelState greedyState = new LevelState
+            state.CalculateTotalMetric(metricWeight);
+            
+            foreach (FacilityGhost facility in state.AllGhosts)
             {
-                levelBounds = templateState.levelBounds
-            };
-
-            foreach (var original in templateState.Facilities)
-            {
-                float bestMetric = float.MaxValue;
-                Vector3 bestPosition = Vector3.zero;
-                Quaternion bestRotation = Quaternion.identity;
+                float bestMetric = state.TotalMetric;
+                Vector3 bestPosition = facility.Position;
+                Quaternion bestRotation = facility.rotation;
 
                 for (int c = 0; c < greedyCandidatesPerFacility; c++)
                 {
-                    LevelState candidateState = CloneState(greedyState);
-
-                    FacilityInstance candidateFacility = CloneFacility(original, candidateState.Facilities.Count);
-                    candidateFacility.position = GetRandomPositionInBounds(candidateState.levelBounds);
-                    candidateFacility.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-
-                    AddFacilityUnsafe(candidateState, candidateFacility);
-
-                    float metric = metricCalculator.CalculateTotalMetric(candidateState, constraints);
-
-                    if (metric < bestMetric)
+                    facility.SetRandomPositionRotation(state.Bounds);
+                    state.CalculateTotalMetric(metricWeight);
+                    
+                    if (state.TotalMetric < bestMetric)
                     {
-                        bestMetric = metric;
-                        bestPosition = candidateFacility.position;
-                        bestRotation = candidateFacility.rotation;
+                        bestMetric = state.TotalMetric;
+                        bestPosition = facility.Position;
+                        bestRotation = facility.rotation;
+                    }
+
+                    _frameIteration++;
+                    _totalIteration++;
+                    if (_frameIteration >= maxIterationsPerFrame)
+                    {
+                        _frameIteration = 0;
+                        yield return null;
                     }
                 }
-
-                FacilityInstance finalFacility = CloneFacility(original, greedyState.Facilities.Count);
-                finalFacility.position = bestPosition;
-                finalFacility.rotation = bestRotation;
-
-                AddFacilityUnsafe(greedyState, finalFacility);
+                
+                facility.Position = bestPosition;
+                facility.rotation = bestRotation;
+                state.CalculateTotalMetric(metricWeight);
             }
-
-            greedyState.totalMetric = metricCalculator.CalculateTotalMetric(greedyState, constraints);
-            return greedyState;
         }
 
-        private LevelState RunLocalSearch(LevelState startState, List<Constraint> constraints)
+        private IEnumerator RunLocalSearch(LevelState state, LevelStateMemory bestState)
         {
-            LevelState current = CloneState(startState);
-            LevelState best = CloneState(current);
+            bestState.Update(state);
 
-            current.totalMetric = metricCalculator.CalculateTotalMetric(current, constraints);
-            best.totalMetric = current.totalMetric;
-
-            Vector3 bounds = current.levelBounds;
-            int iterations = Mathf.Min(maxLocalIterations, maxOptimizationIterations);
+            int iterations = Mathf.Min(maxLocalIterations, (maxOptimizationIterations - _totalIteration) / (state.AllGhosts.
+                Count * 12));
+            
+            _posOffsets = new Vector3[]
+            {
+                new Vector3( positionStep, 0f,  0f),
+                new Vector3(-positionStep, 0f,  0f),
+                new Vector3(0f, 0f,  positionStep),
+                new Vector3(0f, 0f, -positionStep),
+            };
+            _rotOffsets = new float[] { -rotationStepDegrees, rotationStepDegrees };
 
             for (int iter = 0; iter < iterations; iter++)
             {
                 bool improvedThisIter = false;
 
                 if (logDebug)
-                    Debug.Log($"[GreedyLocalSearch] Local iteration {iter}, current metric = {current.totalMetric:F2}");
+                    Debug.Log($"[GreedyLocalSearch] Local iteration {iter}, current metric = {state.TotalMetric:F2}");
 
-                for (int i = 0; i < current.Facilities.Count; i++)
+                foreach (FacilityGhost facility in state.AllGhosts)
                 {
-                    FacilityInstance facility = current.Facilities[i];
-                    Vector3 originalPos = facility.position;
+                    Vector3 originalPos = facility.Position;
                     Quaternion originalRot = facility.rotation;
 
-                    float originalMetric = current.totalMetric;
+                    float originalMetric = state.TotalMetric;
+                    
                     float bestMetricForFacility = originalMetric;
                     Vector3 bestPosForFacility = originalPos;
                     Quaternion bestRotForFacility = originalRot;
 
-                    Vector3[] posOffsets = new Vector3[]
+                    foreach (var offset in _posOffsets)
                     {
-                        new Vector3( positionStep, 0f,  0f),
-                        new Vector3(-positionStep, 0f,  0f),
-                        new Vector3(0f, 0f,  positionStep),
-                        new Vector3(0f, 0f, -positionStep),
-                    };
+                        facility.Position = ClampToBounds(originalPos + offset, state.Bounds);
+                        state.CalculateTotalMetric(metricWeight);
 
-                    foreach (var offset in posOffsets)
-                    {
-                        facility.position = ClampToBounds(originalPos + offset, bounds);
-
-                        float metric = metricCalculator.CalculateTotalMetric(current, constraints);
-
-                        if (metric < bestMetricForFacility)
+                        if (state.TotalMetric < bestMetricForFacility)
                         {
-                            bestMetricForFacility = metric;
-                            bestPosForFacility = facility.position;
-                            bestRotForFacility = facility.rotation;
+                            bestMetricForFacility = state.TotalMetric;
+                            bestPosForFacility = facility.Position;
                         }
-
-                        facility.position = originalPos;
-                        facility.rotation = originalRot;
+                        
+                        _frameIteration++;
+                        _totalIteration++;
+                        if (_frameIteration >= maxIterationsPerFrame)
+                        {
+                            _frameIteration = 0;
+                            yield return null;
+                        }
                     }
+                    
+                    facility.Position = originalPos;
 
-                    float[] rotOffsets = new float[] { -rotationStepDegrees, rotationStepDegrees };
-
-                    foreach (float rotOffset in rotOffsets)
+                    foreach (float rotOffset in _rotOffsets)
                     {
-                        facility.position = originalPos;
                         facility.rotation = Quaternion.Euler(
                             originalRot.eulerAngles.x,
                             originalRot.eulerAngles.y + rotOffset,
                             originalRot.eulerAngles.z
                         );
-
-                        float metric = metricCalculator.CalculateTotalMetric(current, constraints);
-
-                        if (metric < bestMetricForFacility)
+                        state.CalculateTotalMetric(metricWeight);
+                        
+                        
+                        if (state.TotalMetric < bestMetricForFacility)
                         {
-                            bestMetricForFacility = metric;
-                            bestPosForFacility = facility.position;
+                            bestMetricForFacility = state.TotalMetric;
                             bestRotForFacility = facility.rotation;
                         }
-
-                        facility.position = originalPos;
-                        facility.rotation = originalRot;
+                        
+                        _frameIteration++;
+                        _totalIteration++;
+                        if (_frameIteration >= maxIterationsPerFrame)
+                        {
+                            _frameIteration = 0;
+                            yield return null;
+                        }
                     }
 
                     if (bestMetricForFacility < originalMetric)
                     {
-                        facility.position = bestPosForFacility;
+                        facility.Position = bestPosForFacility;
                         facility.rotation = bestRotForFacility;
-                        current.totalMetric = bestMetricForFacility;
+                        state.CalculateTotalMetric(metricWeight);
 
                         improvedThisIter = true;
 
-                        if (current.totalMetric < best.totalMetric)
+                        if (state.TotalMetric < bestState.TotalMetric)
                         {
-                            best = CloneState(current);
+                            bestState.Update(state);
                         }
                     }
                     else
                     {
-                        facility.position = originalPos;
-                        facility.rotation = originalRot;
-                        current.totalMetric = originalMetric;
+                        facility.Position = bestPosForFacility;
+                        facility.rotation = bestRotForFacility;
+                        state.CalculateTotalMetric(metricWeight);
                     }
                 }
 
@@ -211,50 +204,14 @@ namespace Optimization
                     break;
                 }
             }
-
-            return best;
         }
 
-        private LevelState CloneState(LevelState source)
-        {
-            LevelState clone = new LevelState();
-            clone.Assign(source);
-            return clone;
-        }
-
-        private FacilityInstance CloneFacility(FacilityInstance source, int newId)
-        {
-            return new FacilityInstance
-            {
-                id = newId,
-                facilityType = source.facilityType,
-                position = source.position,
-                rotation = source.rotation,
-                dimensions = source.dimensions,
-                tags = source.tags != null ? new List<string>(source.tags) : new List<string>()
-            };
-        }
-
-        private void AddFacilityUnsafe(LevelState state, FacilityInstance facility)
-        {
-            state.AddFacility(facility);
-        }
-
-        private Vector3 GetRandomPositionInBounds(Vector3 bounds)
+        private Vector3 ClampToBounds(Vector3 position, Bounds bounds)
         {
             return new Vector3(
-                Random.Range(-bounds.x / 2f, bounds.x / 2f),
-                0f,
-                Random.Range(-bounds.z / 2f, bounds.z / 2f)
-            );
-        }
-
-        private Vector3 ClampToBounds(Vector3 position, Vector3 bounds)
-        {
-            return new Vector3(
-                Mathf.Clamp(position.x, -bounds.x / 2f, bounds.x / 2f),
+                Mathf.Clamp(position.x, bounds.min.x, bounds.max.x),
                 position.y,
-                Mathf.Clamp(position.z, -bounds.z / 2f, bounds.z / 2f)
+                Mathf.Clamp(position.z, bounds.min.z, bounds.max.z)
             );
         }
     }

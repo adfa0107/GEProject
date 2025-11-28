@@ -1,4 +1,4 @@
-#define LOG_OPTIMIZATIONS
+//#define LOG_OPTIMIZATIONS
 
 using System.Collections;
 using UnityEngine;
@@ -16,7 +16,6 @@ namespace Optimization
         [SerializeField] private float coolingRate = 0.995f;
         [SerializeField] private float minTemperature = 0.1f;
         [SerializeField] private int iterationsPerTemperature = 100;
-        [SerializeField] private int maxIterationsPerFrame = 200;
 
         public override IEnumerator Optimize(LevelState state, LevelStateMemory bestState)
         {

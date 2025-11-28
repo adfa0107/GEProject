@@ -16,6 +16,7 @@ namespace Optimization
     {
         [SerializeField] protected MetricWeight metricWeight;
         [SerializeField] protected int maxOptimizationIterations = 10000;
+        [SerializeField] protected int maxIterationsPerFrame = 200;
 
         /// <summary>
         /// 주어진 초기 상태를 최적화하는 코루틴을 실행합니다.

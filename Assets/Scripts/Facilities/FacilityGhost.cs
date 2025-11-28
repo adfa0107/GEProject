@@ -38,8 +38,7 @@ namespace Facilities
         public void Init(NewFacility facility, Bounds bounds)
         {
             name = facility.name;
-            Position = new Vector3(Random.Range(bounds.min.x, bounds.max.x), 0, Random.Range(bounds.min.z, bounds.max.z));
-            rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
+            SetRandomPositionRotation(bounds);
             tags = facility.tags;
         }
         
@@ -49,6 +48,12 @@ namespace Facilities
             rotation = other.rotation;
             _bounds = other._bounds;
             tags = other.tags;
+        }
+
+        public void SetRandomPositionRotation(Bounds bounds)
+        {
+            Position = new Vector3(Random.Range(bounds.min.x, bounds.max.x), 0, Random.Range(bounds.min.z, bounds.max.z));
+            rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
         }
 
         public float GetOverlapVolume(FacilityGhost other)

@@ -14,6 +14,8 @@ namespace Optimization
 {
     public class LevelState
     {
+        public Bounds Bounds { get; private set; }
+        
         private readonly List<Constraint> _constraints = new List<Constraint>();
         private readonly List<FacilityGhost> _allGhosts = new List<FacilityGhost>();
         private readonly List<FacilityGhost> _newGhosts = new List<FacilityGhost>();
@@ -28,8 +30,6 @@ namespace Optimization
         private Vector3 _positionDelta = Vector3.zero;
         private readonly float _rotationDelta = 30.0f;
         
-        private Bounds _bounds;
-        
         private readonly DelaunayTriangulation _delaunayTriangulation = new DelaunayTriangulation();
         
         public IReadOnlyList<FacilityGhost> AllGhosts => _allGhosts;
@@ -42,8 +42,8 @@ namespace Optimization
         {
             _delaunayTriangulation.Initialize(bounds);
             _bIsPositionChanged = true;
-            _bounds = bounds;
-            _positionDelta = _bounds.size * 0.02f;
+            Bounds = bounds;
+            _positionDelta = Bounds.size * 0.02f;
             Path = path;
         }
 
@@ -64,7 +64,7 @@ namespace Optimization
             for (int i = 0; i < facility.count; i++)
             {
                 FacilityGhost ghost = new FacilityGhost();
-                ghost.Init(facility, _bounds);
+                ghost.Init(facility, Bounds);
                 AddGhost(ghost);
                 _newGhosts.Add(ghost);
             }
@@ -122,6 +122,12 @@ namespace Optimization
                 case 0: // 위치 변경
                     _bIsPositionChanged = true;
                     ghost.Position += new Vector3(Random.Range(-_positionDelta.x, _positionDelta.x), 0, Random.Range(-_positionDelta.z, _positionDelta.z));
+                    ghost.Position = new Vector3
+                    {
+                        x = Mathf.Clamp(ghost.Position.x, Bounds.min.x, Bounds.max.x),
+                        y = 0,
+                        z = Mathf.Clamp(ghost.Position.z, Bounds.min.z, Bounds.max.z)
+                    };
                     break;
 
                 case 1: // 회전 변경

@@ -1,6 +1,5 @@
 #define LOG_GENERATE_LEVEL
 
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -22,6 +21,8 @@ namespace Core
             center = Vector3.zero,
             size = new Vector3(1, 0, 1) * 50,
         };
+        [SerializeField] private float pathThreshold;
+        [SerializeField] private float pathScale;
 
         [Header("References")]
         [SerializeField] private LLMConnector llmConnector;
@@ -36,6 +37,7 @@ namespace Core
 
         private readonly List<Constraint> _constraints = new List<Constraint>();
         private readonly HashSet<string> _notOnPathFacilities = new HashSet<string>();
+        private readonly List<FacilityGhost> _mustDeleteFacilities = new List<FacilityGhost>();
         private Path _path = new Path();
 
         void Awake()
@@ -47,6 +49,8 @@ namespace Core
                 optimizer = FindObjectOfType<OptimizationEngine>(); // Optimizer is a MonoBehaviour
             if (facilitySpawner == null)
                 facilitySpawner = FindObjectOfType<FacilitySpawner>();
+            
+            _path.Init(pathThreshold, pathScale);
 
             Debug.Log("[LevelGen] All references initialized.");
         }
@@ -98,19 +102,19 @@ namespace Core
             Debug.Log("[LevelGen] Step 3: Initializing random level state");
 #endif
 
-            StartCoroutine(GenerateLevel());
+            StartCoroutine(GenerateLevel(levelBounds));
         }
 
-        private IEnumerator GenerateLevel()
+        private IEnumerator GenerateLevel(Bounds bounds)
         {
             LevelState state = new LevelState();
             LevelStateMemory bestState = new LevelStateMemory();
             
             _notOnPathFacilities.Clear();
-            _path.Init(0.9f, 1.0f);
+            _path.Regenerate();
             plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(levelBounds);
             
-            state.Init(levelBounds, _path);
+            state.Init(bounds, _path);
 
             foreach (Constraint constraint in _constraints)
             {
@@ -151,7 +155,7 @@ namespace Core
 #endif
             }
             
-            RemoveFacilitiesOnPath(bestState);
+            //RemoveFacilitiesOnPath(bestState);
 
             // Step 5: Spawn facilities in Unity scene
 #if LOG_GENERATE_LEVEL
@@ -182,11 +186,17 @@ namespace Core
                     {
                         if (state.Path.IsOnPath(facility.Position))
                         {
-                            state.DeleteFacility(facility);
+                            _mustDeleteFacilities.Add(facility);
                         }
                     }
                 }
             }
+
+            foreach (FacilityGhost facility in _mustDeleteFacilities)
+            {
+                state.DeleteFacility(facility);
+            }
+            
 #if LOG_GENERATE_LEVEL
             Debug.Log($"Removed Facilities {count - state.Ghosts.Count}");
 #endif

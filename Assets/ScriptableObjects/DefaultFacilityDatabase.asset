@@ -13,23 +13,23 @@ MonoBehaviour:
   m_Name: DefaultFacilityDatabase
   m_EditorClassIdentifier: 
   facilityPrefabs:
-  - facilityType: ghost
+  - name: ghost
     tags:
     - enemy
     - spirit
     prefab: {fileID: 1949316011024208, guid: 4d938e8e77c563f408b95e12f3b03146, type: 3}
-  - facilityType: medical_supplies
+  - name: medical_supplies
     tags:
     - item
     - first_aid
     - key
     prefab: {fileID: 2365309957595569878, guid: 89b01cbf8140db24ca21a1c438f43b5c, type: 3}
-  - facilityType: creepy_doll
+  - name: creepy_doll
     tags:
     - prop
     - puzzle_item
     prefab: {fileID: 1622143364611700, guid: 1ecade4a1e0e6bc4f9c2fb095cb6506d, type: 3}
-  - facilityType: furniture
+  - name: furniture
     tags:
     - furniture
     prefab: {fileID: 1545613351524452, guid: 93d9062cf0e2ee54f955506597440c10, type: 3}

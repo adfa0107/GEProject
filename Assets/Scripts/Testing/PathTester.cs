@@ -15,11 +15,23 @@ namespace Testing
         
         private Path _path;
 
+        private void Start()
+        {
+            RegeneratePath();
+        }
+
         private void OnValidate()
         {
             if (!Application.isPlaying) return;
             
             _path.Init(threshold, scale);
+            plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(bounds);
+        }
+
+        [ContextMenu("Regenerate Path")]
+        private void RegeneratePath()
+        {
+            _path.Regenerate();
             plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(bounds);
         }
     }
