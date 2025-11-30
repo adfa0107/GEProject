@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Core;
 using GLDL.Constraints;
+using Optimization;
 using UnityEngine;
 
 namespace GLDL
@@ -9,7 +11,7 @@ namespace GLDL
     /// <summary>
     /// GLDL (Game Level Description Language) 제약조건의 기본 클래스
     /// </summary>
-    [System.Serializable]
+    [Serializable]
     public abstract class Constraint
     {
         /// <summary>
@@ -84,6 +86,10 @@ namespace GLDL
                     break;
                 case "PlaceInRange":
                     constraint = new PlaceInRange();
+                    break;
+                case "OnPath":
+                case "NotOnPath":    // <--- LLM이 혹시 이걸로 줄 수도 있으니 같이 처리
+                    constraint = new OnPath(facilityName);
                     break;
                 default:
                     Debug.LogWarning($"[Parser] Unknown constraint name: {constraintName}");

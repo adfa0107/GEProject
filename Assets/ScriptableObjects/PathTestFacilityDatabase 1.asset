@@ -10,26 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5610e97815a1ac4bb2ee0af95d15f81, type: 3}
-  m_Name: DefaultFacilityDatabase
+  m_Name: PathTestFacilityDatabase 1
   m_EditorClassIdentifier: 
   facilityPrefabs:
-  - facilityType: ghost
+  - facilityType: enemy
     tags:
     - enemy
-    - spirit
     prefab: {fileID: 1949316011024208, guid: 4d938e8e77c563f408b95e12f3b03146, type: 3}
-  - facilityType: medical_supplies
+  - facilityType: item
     tags:
     - item
     - first_aid
-    - key
     prefab: {fileID: 2365309957595569878, guid: 89b01cbf8140db24ca21a1c438f43b5c, type: 3}
-  - facilityType: creepy_doll
+  - facilityType: obstacle
     tags:
-    - prop
-    - puzzle_item
+    - obstacle
     prefab: {fileID: 1622143364611700, guid: 1ecade4a1e0e6bc4f9c2fb095cb6506d, type: 3}
-  - facilityType: furniture
+  - facilityType: tree
     tags:
-    - furniture
-    prefab: {fileID: 1545613351524452, guid: 93d9062cf0e2ee54f955506597440c10, type: 3}
+    - tree
+    prefab: {fileID: 137650, guid: 826b6a0b570e8460990010fa615b5a2a, type: 3}

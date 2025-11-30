@@ -1,6 +1,10 @@
+//#define LOG_INIT_LEVEL_STATE
+
 using System.Collections;
 using System.Collections.Generic;
+using Core;
 using GLDL;
+using GLDL.Constraints;
 using UnityEngine;
 
 namespace Optimization
@@ -10,15 +14,17 @@ namespace Optimization
     /// </summary>
     public abstract class OptimizationEngine : MonoBehaviour
     {
-        [SerializeField] protected MetricCalculator metricCalculator;
+        [SerializeField] protected MetricWeight metricWeight;
         [SerializeField] protected int maxOptimizationIterations = 10000;
+        [SerializeField] protected int maxIterationsPerFrame = 200;
 
         /// <summary>
         /// 주어진 초기 상태를 최적화하는 코루틴을 실행합니다.
         /// </summary>
-        /// <param name="initialState">초기 레벨 상태</param>
-        /// <param name="constraints">GLDL 제약조건 리스트</param>
-        /// <param name="onComplete">최적화 완료 시 최적화된 상태를 반환하는 콜백</param>
-        public abstract IEnumerator Optimize(LevelState initialState, List<Constraint> constraints, System.Action<LevelState> onComplete);
+        /// <param name="state">초기 레벨 상태</param>
+        /// <param name="bounds"></param>
+        /// <param name="constraints"></param>
+        /// <param name="bestState"></param>
+        public abstract IEnumerator Optimize(LevelState state, LevelStateMemory bestState);
     }
 }

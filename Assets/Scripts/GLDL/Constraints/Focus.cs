@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Core;
+using Optimization;
 
 namespace GLDL.Constraints
 {

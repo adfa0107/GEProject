@@ -1,4 +1,5 @@
-using System;
+#define LOG_GET_RESPONSE
+
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -44,11 +45,15 @@ namespace LLM.Gemini
         {
             if (string.IsNullOrEmpty(apiKey))
             {
+#if LOG_GET_RESPONSE
                 Debug.LogError("[Gemini] API Key is missing!");
+#endif
                 return null;
             }
 
+#if LOG_GET_RESPONSE
             Debug.Log($"[Gemini] Get Response by {prompt}");
+#endif
 
             string request = GenerateGeminiRequest(prompt);
             
@@ -59,11 +64,15 @@ namespace LLM.Gemini
                 if (response?.candidates is { Count: > 0 } && response.candidates[0].content.parts is { Count: > 0 })
                 {
                     string responseString = response.candidates[0].content.parts[0].text;
+#if LOG_GET_RESPONSE
                     Debug.Log($"[Gemini] Response:\n{responseString}");
+#endif
                     return responseString;
                 }
             
+#if LOG_GET_RESPONSE
                 Debug.LogError("[Gemini] No valid response received");
+#endif
             }
         }
 
@@ -111,8 +120,12 @@ namespace LLM.Gemini
 
             if (webRequest.result != UnityWebRequest.Result.Success)
             {
+#if LOG_GET_RESPONSE
                 Debug.LogError($"[Gemini] API Error: {webRequest.error}");
+#endif
+#if LOG_GET_RESPONSE
                 Debug.LogError($"[Gemini] Response: {webRequest.downloadHandler.text}");
+#endif
                 return null;
             }
 

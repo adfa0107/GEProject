@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
-
+/*
 /// <summary>
 /// AI 에이전트 (레벨 플레이 테스트용)
 /// </summary>
@@ -110,3 +110,4 @@ public class PlayabilityResult
     public float timeSpent;
     public bool reachedExit;
 }
+*/

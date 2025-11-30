@@ -1,15 +1,14 @@
+#define LOG_GENERATE_LEVEL
+
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Facilities;
 using GLDL;
 using GLDL.Constraints;
 using LLM;
 using Optimization;
 using UnityEngine;
-
-using System.Diagnostics;
-using Debug = UnityEngine.Debug;
-using System.Text;
 
 namespace Core
 {
@@ -17,28 +16,29 @@ namespace Core
     {
         [Header("User Input")]
         [SerializeField] private string userPrompt = @"Create a haunted hospital level with over 100 objects within a 50x50 space.";
-        [SerializeField] private Vector3 levelBounds = new Vector3(50, 10, 50);
+        [SerializeField] private Bounds levelBounds = new Bounds()
+        {
+            center = Vector3.zero,
+            size = new Vector3(1, 0, 1) * 50,
+        };
+        [SerializeField] private float pathThreshold;
+        [SerializeField] private float pathScale;
 
         [Header("References")]
         [SerializeField] private LLMConnector llmConnector;
         [SerializeField] private OptimizationEngine optimizer;
         [SerializeField] private FacilitySpawner facilitySpawner;
 
-
         [Header("Optimization Settings")]
 
         [SerializeField] private bool enableOptimization = true;
+        
+        [SerializeField] private Renderer plainRenderer;
 
-        [Header("Debug")]
-        [SerializeField] private bool showDebugLogs = true;
-        [SerializeField] private bool enableTimeLog = true;
-
-        private LevelState currentLevelState;
         private readonly List<Constraint> _constraints = new List<Constraint>();
-
-        private Stopwatch sw = Stopwatch.StartNew();
-        private Dictionary<string, long> times = new Dictionary<string, long>();
-        private long totalTime = 0L;
+        private readonly HashSet<string> _notOnPathFacilities = new HashSet<string>();
+        private readonly List<FacilityGhost> _mustDeleteFacilities = new List<FacilityGhost>();
+        private Path _path = new Path();
 
         void Awake()
         {
@@ -49,191 +49,157 @@ namespace Core
                 optimizer = FindObjectOfType<OptimizationEngine>(); // Optimizer is a MonoBehaviour
             if (facilitySpawner == null)
                 facilitySpawner = FindObjectOfType<FacilitySpawner>();
+            
+            _path.Init(pathThreshold, pathScale);
 
             Debug.Log("[LevelGen] All references initialized.");
-
-            times.Add("GLDL_GEN", -1L);
-            times.Add("GLDL_PAR", -1L);
-            times.Add("INIT_LEV", -1L);
-            times.Add("OPTI", -1L);
-            times.Add("SPWAN_FAC", -1L);
         }
 
-        public void GenerateLevelButton()
-        {   
-            StartCoroutine(GenerateLevel());
-        }
-
-        public IEnumerator GenerateLevel()
+        private async Task GenerateLevelButton()
         {
-            // Init Time Records
-            if (enableTimeLog)
-            {
-                totalTime = 0L;
-                var keys = new string[times.Count];
-                times.Keys.CopyTo(keys, 0);
-                foreach (var key in keys)
-                    times[key] = -1L;
-            }
-
-            Log("[LevelGen] ========== Starting Level Generation ==========");
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] ========== Starting Level Generation ==========");
+#endif
         
             // Step 1: Generate GLDL from prompt via LLM
-            Log($"[LevelGen] Step 1: Generating GLDL from prompt: '{userPrompt}'");
-            sw.Restart();
+#if LOG_GENERATE_LEVEL
+            Debug.Log($"[LevelGen] Step 1: Generating GLDL from prompt: '{userPrompt}'");
+#endif
         
-            Task<string> gldlTask = llmConnector.GetResponse(PromptBuilder.BuildSystemPrompt(userPrompt,facilitySpawner.GetFacilityDatabase()));
-            yield return new WaitUntil(() => gldlTask.IsCompleted);
-            string gldlCode = gldlTask.Result;
+            Task<string> gldlTask = llmConnector.GetResponse(PromptBuilder.BuildSystemPrompt(userPrompt, facilitySpawner.GetFacilityDatabase()));
+            string gldlCode = await gldlTask;
 
             if (string.IsNullOrEmpty(gldlCode))
             {
+#if LOG_GENERATE_LEVEL
                 Debug.LogError("[LevelGen] Failed to generate GLDL code!");
-                yield break;
+#endif
+                return;
             }
-            Log($"[LevelGen] GLDL Generated:\n{gldlCode}");
-            sw.Stop();
-            times["GLDL_GEN"] = sw.ElapsedMilliseconds;
-            totalTime += sw.ElapsedMilliseconds;
+#if LOG_GENERATE_LEVEL
+            Debug.Log($"[LevelGen] GLDL Generated:\n{gldlCode}");
+#endif
 
             // Step 2: Parse GLDL
-            Log("[LevelGen] Step 2: Parsing GLDL constraints");
-            sw.Restart();
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] Step 2: Parsing GLDL constraints");
+#endif
             Parser.Parse(gldlCode, _constraints);
-            Log($"[LevelGen] Parsed {_constraints.Count} constraints");
+#if LOG_GENERATE_LEVEL
+            Debug.Log($"[LevelGen] Parsed {_constraints.Count} constraints");
+#endif
 
             if (_constraints.Count == 0)
             {
+#if LOG_GENERATE_LEVEL
                 Debug.LogWarning("[LevelGen] No valid constraints parsed!");
-                yield break;
+#endif
+                return;
             }
-            sw.Stop();
-            times["GLDL_PAR"] = sw.ElapsedMilliseconds;
-            totalTime += sw.ElapsedMilliseconds;
 
             // Step 3: Create initial level state
-            Log("[LevelGen] Step 3: Initializing random level state");
-            sw.Restart();
-            currentLevelState = InitializeRandomState(_constraints);
-            Log($"[LevelGen] Initialized {currentLevelState.Facilities.Count} facilities");
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] Step 3: Initializing random level state");
+#endif
 
-            sw.Stop();
-            times["INIT_LEV"] = sw.ElapsedMilliseconds;
-            totalTime += sw.ElapsedMilliseconds;
+            StartCoroutine(GenerateLevel(levelBounds));
+        }
+
+        private IEnumerator GenerateLevel(Bounds bounds)
+        {
+            LevelState state = new LevelState();
+            LevelStateMemory bestState = new LevelStateMemory();
+            
+            _notOnPathFacilities.Clear();
+            _path.Regenerate();
+            plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(levelBounds);
+            
+            state.Init(bounds, _path);
+
+            foreach (Constraint constraint in _constraints)
+            {
+                switch (constraint)
+                {
+                    case NewFacility newFacility:
+                        state.AddNewFacility(newFacility);
+                        break;
+                    case PredefinedFacility predefinedFacility:
+                        state.AddPredefinedFacility(predefinedFacility);
+                        break;
+                    case OnPath onPath:
+                        _notOnPathFacilities.Add(onPath.facilityName);
+                        break;
+                    default:
+                        state.AddConstraint(constraint);
+                        break;
+                }
+            }
 
             // Step 4: Optimize
             if (enableOptimization)
             {
-                Log($"[LevelGen] Step 4: Running optimization ({optimizer.GetType().Name})");
-                sw.Restart();
-
-                LevelState optimizedState = null;
-                yield return StartCoroutine(optimizer.Optimize(currentLevelState, _constraints, result => {
-                    optimizedState = result;
-                }));
-                currentLevelState = optimizedState;
-
-                Log($"[LevelGen] Optimization Complete! Final Metric: {currentLevelState.totalMetric:F2}");
-                sw.Stop();
-                times["OPTI"] = sw.ElapsedMilliseconds;
-                totalTime += sw.ElapsedMilliseconds;
+#if LOG_GENERATE_LEVEL
+                Debug.Log($"[LevelGen] Step 4: Running optimization ({optimizer.GetType().Name})");
+#endif
+                
+                yield return StartCoroutine(optimizer.Optimize(state, bestState));
+                
+#if LOG_GENERATE_LEVEL
+                Debug.Log($"[LevelGen] Optimization Complete! Final Metric: {bestState.TotalMetric:F2}");
+#endif
             }
             else
             {
-                Log("[LevelGen] Optimization skipped (disabled)");
+#if LOG_GENERATE_LEVEL
+                Debug.Log("[LevelGen] Optimization skipped (disabled)");
+#endif
             }
+            
+            //RemoveFacilitiesOnPath(bestState);
 
             // Step 5: Spawn facilities in Unity scene
-            Log("[LevelGen] Step 5: Spawning facilities in Unity scene");
-            sw.Restart();
-            facilitySpawner.SpawnFacilities(currentLevelState);
-            sw.Stop();
-            times["SPWAN_FAC"] = sw.ElapsedMilliseconds;
-            totalTime += sw.ElapsedMilliseconds;
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] Step 5: Spawning facilities in Unity scene");
+#endif
+            facilitySpawner.SpawnFacilities(bestState);
 
-            Log("[LevelGen] ========== Level Generation Complete! ==========");
-
-            // Output time log
-            if (enableTimeLog)
-            {
-                StringBuilder sb = new StringBuilder();
-                sb.AppendLine("===== TIME RESULT =====");
-                sb.AppendLine($"Facilities : {currentLevelState.Facilities.Count}");
-                sb.AppendLine($"Total Time : {totalTime} ms");
-                sb.AppendLine($"STEP 1 GLDL Generation  : {times["GLDL_GEN"]} ms");
-                sb.AppendLine($"STEP 2 GLDL Parsing     : {times["GLDL_PAR"]} ms");
-                sb.AppendLine($"STEP 3 Init Level       : {times["INIT_LEV"]} ms");
-                sb.AppendLine($"STEP 4 Optimization     : {times["OPTI"]} ms");
-                sb.AppendLine($"STEP 5 Spawn Facilities : {times["SPWAN_FAC"]} ms");
-
-                Debug.Log(sb.ToString());
-            }
-        }
-
-        private LevelState InitializeRandomState(List<Constraint> constraints)
-        {
-            LevelState state = new LevelState
-            {
-                levelBounds = levelBounds,
-            };
-
-            foreach (var constraint in constraints)
-            {
-                if (constraint is NewFacility newFacility)
-                {
-                    for (int i = 0; i < newFacility.count; i++)
-                    {
-                        FacilityInstance facility = new FacilityInstance
-                        {
-                            id = state.Facilities.Count,
-                            facilityType = newFacility.facilityName,
-                            position = GetRandomPositionInBounds(),
-                            rotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0),
-                            dimensions = newFacility.dimensions,
-                            tags = newFacility.tags
-                        };
-                        state.AddFacility(facility);
-                    }
-                }
-                else if (constraint is PredefinedFacility predefinedFacility)
-                {
-                    FacilityInstance facility = new FacilityInstance
-                    {
-                        id = state.Facilities.Count,
-                        facilityType = predefinedFacility.facilityName,
-                        position = predefinedFacility.position,
-                        rotation = Quaternion.Euler(predefinedFacility.rotation),
-                        dimensions = Vector3.one,
-                        tags = new List<string>()
-                    };
-                    state.AddFacility(facility);
-                }
-            }
-
-            return state;
-        }
-
-        private Vector3 GetRandomPositionInBounds()
-        {
-            return new Vector3(
-                Random.Range(-levelBounds.x / 2, levelBounds.x / 2),
-                0,
-                Random.Range(-levelBounds.z / 2, levelBounds.z / 2)
-            );
-        }
-
-        private void Log(string message)
-        {
-            if (showDebugLogs)
-            {
-                Debug.Log(message);
-            }
+#if LOG_GENERATE_LEVEL
+            Debug.Log("[LevelGen] ========== Level Generation Complete! ==========");
+#endif
         }
 
         [ContextMenu("Test Generate Level")]
         void TestGenerateLevel()
         {
-            GenerateLevelButton();
+            _ = GenerateLevelButton();
+        }
+
+        private void RemoveFacilitiesOnPath(LevelStateMemory state)
+        {
+            int count = state.Ghosts.Count;
+
+            foreach (string facilityName in _notOnPathFacilities)
+            {
+                if (state.TryGetFacilities(facilityName, out IReadOnlyList<FacilityGhost> facilities))
+                {
+                    foreach (FacilityGhost facility in facilities)
+                    {
+                        if (state.Path.IsOnPath(facility.Position))
+                        {
+                            _mustDeleteFacilities.Add(facility);
+                        }
+                    }
+                }
+            }
+
+            foreach (FacilityGhost facility in _mustDeleteFacilities)
+            {
+                state.DeleteFacility(facility);
+            }
+            
+#if LOG_GENERATE_LEVEL
+            Debug.Log($"Removed Facilities {count - state.Ghosts.Count}");
+#endif
         }
     }
 }

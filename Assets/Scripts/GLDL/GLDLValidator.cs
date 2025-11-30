@@ -51,11 +51,11 @@ public class GLDLValidator : MonoBehaviour
         {
             if (constraint is NewFacility newFacility)
             {
-                facilities.Add(newFacility.facilityName);
+                facilities.Add(newFacility.name);
             }
             else if (constraint is PredefinedFacility predefined)
             {
-                facilities.Add(predefined.facilityName);
+                facilities.Add(predefined.name);
             }
         }
         return facilities;

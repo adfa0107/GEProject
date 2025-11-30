@@ -1,15 +1,12 @@
 using UnityEngine;
 using System.Collections.Generic;
+using Facilities;
 
 /// <summary>
 /// 개별 시설 GameObject 컴포넌트
 /// </summary>
 public class Facility : MonoBehaviour
 {
-    public string facilityType;
-    public List<string> tags = new List<string>();
-    public int facilityId;
-
     [Header("Visual Settings")]
     [SerializeField] private bool showGizmos = true;
     [SerializeField] private Color gizmoColor = Color.yellow;
@@ -17,23 +14,28 @@ public class Facility : MonoBehaviour
     [Header("Components")]
     private Collider facilityCollider;
     private UnityEngine.AI.NavMeshAgent navMeshAgent;
+    
+    private HashSet<string> _tags = new HashSet<string>();
 
-    public void Initialize(FacilityInstance instance)
+    public void Initialize(FacilityGhost instance)
     {
-        facilityType = instance.facilityType;
-        tags = instance.tags;
-        facilityId = instance.id;
+        _tags = instance.tags;
+
+        if (_tags == null)
+        {
+            return;
+        }
 
         // 태그에 따른 추가 설정
-        if (tags.Contains("enemy"))
+        if (_tags.Contains("enemy"))
         {
             SetupEnemy();
         }
-        else if (tags.Contains("item") || tags.Contains("collectible"))
+        else if (_tags.Contains("item") || _tags.Contains("collectible"))
         {
             SetupItem();
         }
-        else if (tags.Contains("obstacle"))
+        else if (_tags.Contains("obstacle"))
         {
             SetupObstacle();
         }
@@ -42,7 +44,7 @@ public class Facility : MonoBehaviour
     private void SetupEnemy()
     {
         // Collider 추가
-        if (GetComponent<Collider>() == null)
+        if (GetComponent<Collider>() is null)
         {
             GetComponent<BoxCollider>();
         }
