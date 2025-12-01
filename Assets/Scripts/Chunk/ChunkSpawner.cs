@@ -5,13 +5,23 @@ using GLDL;
 using GLDL.Constraints;
 using LLM;
 using Optimization;
+using Facilities;
+using Core;
 
+// Class that spawns a chunk at the received coord
 public class ChunkSpawner : MonoBehaviour
 {
     [Header("User Input")]
     [SerializeField] private string userPrompt = @"Create a haunted hospital level.";
     [SerializeField] private float spawnHeight = 1f;
-    private Vector3 levelBounds;
+    private Bounds levelBounds = new Bounds()
+    {
+        center = Vector3.zero,
+        size = new Vector3(1, 0, 1) * 50,
+    };
+    private float chunkSize;
+    [SerializeField] private float pathThreshold;
+    [SerializeField] private float pathScale;
 
     [Header("References")]
     [SerializeField] private LLMConnector llmConnector;
@@ -21,13 +31,18 @@ public class ChunkSpawner : MonoBehaviour
 
     [Header("Optimization Settings")]
     [SerializeField] private bool enableOptimization = true;
+    [SerializeField] private Renderer plainRenderer;
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
 
     private LevelState currentLevelState;
+    private LevelStateMemory currentLevelMemState;
     private bool isGldlReady = false;
     private readonly List<Constraint> _constraints = new List<Constraint>();
+    private readonly HashSet<string> _notOnPathFacilities = new HashSet<string>();
+    private readonly List<FacilityGhost> _mustDeleteFacilities = new List<FacilityGhost>();
+    private Path _path = new Path();
 
     void Awake()
     {
@@ -38,6 +53,8 @@ public class ChunkSpawner : MonoBehaviour
             optimizer = FindObjectOfType<OptimizationEngine>(); // Optimizer is a MonoBehaviour
         if (facilitySpawner == null)
             facilitySpawner = FindObjectOfType<FacilitySpawner>();
+
+        _path.Init(pathThreshold, pathScale);
 
         Debug.Log("[ChunkSpawn] All references initialized.");
     }
@@ -69,7 +86,7 @@ public class ChunkSpawner : MonoBehaviour
 
     public void SetChunkSize(float chunkSize)
     {
-        levelBounds = new Vector3(chunkSize, spawnHeight, chunkSize);
+        this.chunkSize = chunkSize;
     }
 
     public IEnumerator GenerateLevel(Vector2Int targetPos)
@@ -80,23 +97,51 @@ public class ChunkSpawner : MonoBehaviour
 
         Log("[ChunkSpawn] ========== Starting Level Generation ==========");
 
+        Bounds bounds = new Bounds()
+        {
+            center = new Vector3(targetPos.x, 0, targetPos.y),
+            size = new Vector3(1, 0, 1) * chunkSize,
+        };
+        LevelState state = new LevelState();
+        LevelStateMemory bestState = new LevelStateMemory();
+
         // Step 3: Create initial level state
         Log("[ChunkSpawn] Step 3: Initializing random level state");
-        currentLevelState = InitializeRandomState(_constraints);
-        Log($"[ChunkSpawn] Initialized {currentLevelState.Facilities.Count} facilities");
+        
+        _notOnPathFacilities.Clear();
+        _path.Regenerate();
+        plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(levelBounds);
+
+        state.Init(bounds, _path);
+
+        foreach (Constraint constraint in _constraints)
+        {
+            switch (constraint)
+            {
+                case NewFacility newFacility:
+                    state.AddNewFacility(newFacility);
+                    break;
+                case PredefinedFacility predefinedFacility:
+                    state.AddPredefinedFacility(predefinedFacility);
+                    break;
+                case OnPath onPath:
+                    _notOnPathFacilities.Add(onPath.facilityName);
+                    break;
+                default:
+                    state.AddConstraint(constraint);
+                    break;
+            }
+        }
+        Log($"[ChunkSpawn] Initialized facilities");
 
         // Step 4: Optimize
         if (enableOptimization)
         {
             Log($"[ChunkSpawn] Step 4: Running optimization ({optimizer.GetType().Name})");
 
-            LevelState optimizedState = null;
-            yield return StartCoroutine(optimizer.Optimize(currentLevelState, _constraints, result => {
-                optimizedState = result;
-            }));
-            currentLevelState = optimizedState;
+            yield return StartCoroutine(optimizer.Optimize(state, bestState));
 
-            Log($"[ChunkSpawn] Optimization Complete! Final Metric: {currentLevelState.totalMetric:F2}");
+            Log($"[ChunkSpawn] Optimization Complete! Final Metric: {bestState.TotalMetric:F2}");
         }
         else
         {
@@ -105,61 +150,9 @@ public class ChunkSpawner : MonoBehaviour
 
         // Step 5: Spawn facilities in Unity scene
         Log("[ChunkSpawn] Step 5: Spawning facilities in Unity scene");
-        facilitySpawner.SpawnFacilities(currentLevelState, new Vector3(targetPos.x, spawnHeight, targetPos.y));
+        facilitySpawner.SpawnFacilities(bestState);
 
         Log("[ChunkSpawn] ========== Level Generation Complete! ==========");
-    }
-
-    private LevelState InitializeRandomState(List<Constraint> constraints)
-    {
-        LevelState state = new LevelState
-        {
-            levelBounds = levelBounds,
-        };
-
-        foreach (var constraint in constraints)
-        {
-            if (constraint is NewFacility newFacility)
-            {
-                for (int i = 0; i < newFacility.count; i++)
-                {
-                    FacilityInstance facility = new FacilityInstance
-                    {
-                        id = state.Facilities.Count,
-                        facilityType = newFacility.facilityName,
-                        position = GetRandomPositionInBounds(),
-                        rotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0),
-                        dimensions = newFacility.dimensions,
-                        tags = newFacility.tags
-                    };
-                    state.AddFacility(facility);
-                }
-            }
-            else if (constraint is PredefinedFacility predefinedFacility)
-            {
-                FacilityInstance facility = new FacilityInstance
-                {
-                    id = state.Facilities.Count,
-                    facilityType = predefinedFacility.facilityName,
-                    position = predefinedFacility.position,
-                    rotation = Quaternion.Euler(predefinedFacility.rotation),
-                    dimensions = Vector3.one,
-                    tags = new List<string>()
-                };
-                state.AddFacility(facility);
-            }
-        }
-
-        return state;
-    }
-
-    private Vector3 GetRandomPositionInBounds()
-    {
-        return new Vector3(
-            Random.Range(-levelBounds.x / 2, levelBounds.x / 2),
-            0,
-            Random.Range(-levelBounds.z / 2, levelBounds.z / 2)
-        );
     }
 
     private void Log(string message)

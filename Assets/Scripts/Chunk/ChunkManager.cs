@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+// Class that manages the logic flow for chunk spawning
 public class ChunkManager : MonoBehaviour
 {
     [Header("Chunk Property")]

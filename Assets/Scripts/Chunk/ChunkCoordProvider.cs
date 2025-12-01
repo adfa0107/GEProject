@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+// Class that returns the center coordinates of unloaded chunks from the player's position
 public class ChunkCoordProvider : MonoBehaviour
 {
     private HashSet<Vector2Int> loadedChunks;

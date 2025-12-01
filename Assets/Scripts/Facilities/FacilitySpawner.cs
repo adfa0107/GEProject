@@ -23,7 +23,7 @@ namespace Facilities
         [SerializeField] private bool autoSetupLighting = true;
 
         private readonly List<GameObject> _spawnedObjects = new List<GameObject>();
-    
+
         private void Awake()
         {
             if (levelParent == null)
@@ -32,10 +32,10 @@ namespace Facilities
                 levelParent = levelContainer.transform;
             }
         }
-        
+
         public void SpawnFacilities(LevelStateMemory levelState)
         {
-            ClearLevel();
+            //ClearLevel();
 
             Debug.Log($"[Spawner] Spawning {levelState.Ghosts.Count} facilities...");
 
@@ -153,36 +153,7 @@ namespace Facilities
                 navMeshSurface.BuildNavMesh();
                 Debug.Log("[Spawner] NavMesh rebuilt successfully");
             }
-
-            facilityComponent.Initialize(facility);
-
-            spawnedObjects.Add(instance);
-        }
-
-        Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
-    }
-    */
-    void Awake()
-    {
-        if (levelParent == null)
-        {
-            GameObject levelContainer = new GameObject("Level");
-            levelParent = levelContainer.transform;
-        }
-    }
-
-    public void SpawnFacilities(LevelState levelState, Vector3 offset = default)
-    {
-        //ClearLevel();
-
-        Debug.Log($"[Spawner] Spawning {levelState.Facilities.Count} facilities...");
-
-        foreach (var facility in levelState.Facilities)
-        {
-            // 1. Database에서 직접 찾기
-            GameObject prefab = null;
-            bool isCube = false;
-            if (facilityDatabase != null)
+            else
             {
                 Debug.LogWarning("[Spawner] No NavMeshSurface found in scene. Please add one manually.");
             }
@@ -201,7 +172,7 @@ namespace Facilities
             sceneLight.intensity = 1.0f;
             sceneLight.transform.rotation = Quaternion.Euler(50, -30, 0);
         }
-        
+
         public FacilityDatabase GetFacilityDatabase()
         {
             return facilityDatabase;
