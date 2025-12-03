@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PlayerController : MonoBehaviour
+public class TestPlayerController : MonoBehaviour
 {
     [SerializeField] private float playerSpeed = 3.0f;
     [SerializeField] private float mouseSensitivityX = 750f;

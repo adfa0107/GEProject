@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PlayerCamera : MonoBehaviour
+public class TestPlayerCamera : MonoBehaviour
 {
     [SerializeField] private Transform target;     // Player
     [SerializeField] private Vector3 offset;
