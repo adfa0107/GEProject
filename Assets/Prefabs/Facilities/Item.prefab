@@ -11,7 +11,8 @@ GameObject:
   - component: {fileID: 5183894943249189098}
   - component: {fileID: 9151465214647558968}
   - component: {fileID: 972418450419693744}
-  - component: {fileID: 5620473438369559796}
+  - component: {fileID: 7029019044546790289}
+  - component: {fileID: 8206987082839010477}
   m_Layer: 0
   m_Name: Item
   m_TagString: Untagged
@@ -41,7 +42,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2365309957595569878}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 4471911852087167793, guid: 8f66c0ae1f569e24e822c0a62fb54846, type: 3}
 --- !u!23 &972418450419693744
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -62,7 +63,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1f608834ea8785349b352d277de75903, type: 2}
+  - {fileID: -8776601976136620645, guid: 8f66c0ae1f569e24e822c0a62fb54846, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -84,8 +85,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &5620473438369559796
-BoxCollider:
+--- !u!64 &7029019044546790289
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -102,6 +103,22 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4471911852087167793, guid: 8f66c0ae1f569e24e822c0a62fb54846, type: 3}
+--- !u!114 &8206987082839010477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2365309957595569878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805721ca2f7b9e4080bfd340f337746, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  healAmount: 20
+  pickupSound: {fileID: 0}
+  pickupEffect: {fileID: 0}

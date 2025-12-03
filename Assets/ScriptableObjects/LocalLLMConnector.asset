@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: LocalLLMConnector
   m_EditorClassIdentifier: 
   baseUrl: http://localhost:11434/api/generate
-  model: mistral:7b-instruct
-  temperature: 0.1
+  model: gemma:2b
+  temperature: 0.7
   maxTokens: 2048
-  contextWindow: 4096
+  contextWindow: 2048
   showDebugLogs: 1
