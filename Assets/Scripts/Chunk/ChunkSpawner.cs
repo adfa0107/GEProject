@@ -20,18 +20,21 @@ public class ChunkSpawner : MonoBehaviour
         size = new Vector3(1, 0, 1) * 50,
     };
     private float chunkSize;
-    [SerializeField] private float pathThreshold;
-    [SerializeField] private float pathScale;
 
     [Header("References")]
     [SerializeField] private LLMConnector llmConnector;
     [SerializeField] private OptimizationEngine optimizer;
     [SerializeField] private FacilitySpawner facilitySpawner;
 
-
     [Header("Optimization Settings")]
     [SerializeField] private bool enableOptimization = true;
     [SerializeField] private Renderer plainRenderer;
+
+    [Header("Path")]
+    [SerializeField] private float pathThreshold;
+    [SerializeField] private float pathScale;
+    [SerializeField] private Color pathColor;
+    [SerializeField] private Color groundColor;
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
@@ -54,7 +57,11 @@ public class ChunkSpawner : MonoBehaviour
         if (facilitySpawner == null)
             facilitySpawner = FindObjectOfType<FacilitySpawner>();
 
+        // Path Setting
         _path.Init(pathThreshold, pathScale);
+        _path.SetColor(pathColor, groundColor);
+        plainRenderer.sharedMaterial.mainTextureScale = Vector2.one;
+        plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(plainRenderer.bounds);
 
         Debug.Log("[ChunkSpawn] All references initialized.");
     }
@@ -81,6 +88,7 @@ public class ChunkSpawner : MonoBehaviour
             Debug.LogWarning("[ChunkSpawn] No valid constraints parsed!");
 
         Log($"[ChunkSpawn] Constraints Generated!!");
+
         isGldlReady = true;
     }
 
@@ -109,9 +117,9 @@ public class ChunkSpawner : MonoBehaviour
         Log("[ChunkSpawn] Step 3: Initializing random level state");
         
         _notOnPathFacilities.Clear();
-        _path.Regenerate();
-        plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(levelBounds);
-
+        //_path.Regenerate();
+        //plainRenderer.sharedMaterial.mainTexture = _path.GetNoiseTexture(bounds);
+        
         state.Init(bounds, _path);
 
         foreach (Constraint constraint in _constraints)

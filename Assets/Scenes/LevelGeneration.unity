@@ -743,7 +743,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 60dbeaa720a0ef146a87fe113e993b52, type: 2}
+  - {fileID: 2100000, guid: d05f2b98b2f0978489a1f488913e31e2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -959,14 +959,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   userPrompt: Create a haunted hospital level.
-  spawnHeight: 1
-  pathThreshold: 0.8
-  pathScale: 10
+  spawnHeight: 0
   llmConnector: {fileID: 11400000, guid: eff14f832adbd8641a59aca8ead536b7, type: 2}
   optimizer: {fileID: 172450824}
   facilitySpawner: {fileID: 453171114}
   enableOptimization: 1
   plainRenderer: {fileID: 1277019432}
+  pathThreshold: 0.75
+  pathScale: 20
+  pathColor: {r: 0.6754716, g: 0.5333457, b: 0.38106793, a: 0}
+  groundColor: {r: 0.1278265, g: 0.5924529, b: 0.048066884, a: 0}
   showDebugLogs: 1
 --- !u!1 &1965701663
 GameObject:

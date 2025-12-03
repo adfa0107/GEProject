@@ -12,6 +12,9 @@ namespace Core
         private float _pathThreshold;
         private float _scale;
 
+        private Color _pathColor;
+        private Color _groundColor;
+
         public void Init(float pathThreshold, float scale, int? seed = null)
         {
             if (seed.HasValue)
@@ -20,12 +23,19 @@ namespace Core
             }
             _pathThreshold = pathThreshold;
             _scale = scale;
+            Regenerate();
         }
 
         public void Regenerate()
         {
             _xOffset = Random.Range(0f, 10000f);
             _zOffset = Random.Range(0f, 10000f);
+        }
+
+        public void SetColor(Color pColor, Color gColor)
+        {
+            _pathColor = pColor;
+            _groundColor = gColor;
         }
 
         public bool IsOnPath(Vector3 position)
@@ -51,11 +61,11 @@ namespace Core
 
                     if (IsOnPath(new Vector3(xCoord, 0f, zCoord)))
                     {
-                        texture.SetPixel(x, z, Color.red);
+                        texture.SetPixel(x, z, _pathColor);
                     }
                     else
                     {
-                        texture.SetPixel(x, z, Color.black);
+                        texture.SetPixel(x, z, _groundColor);
                     }
                 }
             }
