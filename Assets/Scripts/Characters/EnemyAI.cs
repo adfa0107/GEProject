@@ -13,9 +13,11 @@ public class EnemyAI : MonoBehaviour
     private NavMeshAgent agent;
     private float lastAttackTime;
 
+    private Animator anim;
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        anim = GetComponent<Animator>();
     }
 
     void Start()
@@ -35,15 +37,18 @@ public class EnemyAI : MonoBehaviour
         {
             // 플레이어 안 보이면 멈추거나 패트롤로 바꿔도 됨
             agent.isStopped = true;
+            anim.SetBool("IsRun", false);
             return;
         }
 
         agent.isStopped = false;
         agent.SetDestination(target.position);
+        anim.SetBool("IsRun", true);
 
         if (dist <= attackRange && Time.time - lastAttackTime > attackCooldown)
         {
             lastAttackTime = Time.time;
+            anim.SetBool("IsRun", false);
             Attack();
         }
     }
@@ -55,5 +60,6 @@ public class EnemyAI : MonoBehaviour
         {
             playerHealth.TakeDamage(damage);
         }
+        anim.SetTrigger("IsAttack");
     }
 }
