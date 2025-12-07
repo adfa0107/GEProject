@@ -52,6 +52,12 @@ namespace GLDL
             else
             {
                 constraintName = namePart;
+                // 좌변에 이름 없는 경우, 파라미터에서 보충
+                if (parameters.TryGetValue("facilityName", out var fname))
+                    facilityName = fname;
+                // NewFacility도 예외적으로 가능. 혹시 name 파라미터 등을 쓸 수도 있음.
+                else if (parameters.TryGetValue("name", out var altname))
+                    facilityName = altname;
             }
 
             Constraint constraint = null;

@@ -7,7 +7,7 @@ using LLM;
 using Optimization;
 using Facilities;
 using Core;
-
+using Stopwatch = System.Diagnostics.Stopwatch;
 // Class that spawns a chunk at the received coord
 public class ChunkSpawner : MonoBehaviour
 {
@@ -57,6 +57,10 @@ public class ChunkSpawner : MonoBehaviour
         if (facilitySpawner == null)
             facilitySpawner = FindObjectOfType<FacilitySpawner>();
 
+
+        // 초기값 시드 고정
+        Random.InitState(42);
+
         // Path Setting
         _path.Init(pathThreshold, pathScale);
         _path.SetColor(pathColor, groundColor);
@@ -68,11 +72,29 @@ public class ChunkSpawner : MonoBehaviour
 
     async void Start()
     {
+        /*
         Log("[ChunkSpawn] ========== Starting Level Generation ==========");
         Log($"[ChunkSpawn] Step 1: Generating GLDL from prompt: '{userPrompt}'");
         string gldlCode = await llmConnector.GetResponse(
             PromptBuilder.BuildSystemPrompt(userPrompt, facilitySpawner.GetFacilityDatabase())
         );
+        */
+
+        // 위를 비활성화 후 gldlCode에 텍스트 직접 넣어서 테스트
+        string gldlCode = @"player = PredefinedFacility|position=(0,0,0);rotation=(0,0,0)
+enemy = NewFacility|count=5;tags=['enemy','aggressive'];dimensions=(1,1,2)
+cover = NewFacility|count=3;tags=['cover'];dimensions=(2,1,1)
+Near|facility1=player;facility2=enemy;distance=10
+Far|facility1=player;facility2=cover;distance=5
+PlaceByWall|facility=cover
+CanSee|facility1=player;facility2=enemy
+Alignment|facility1=enemy;facility2=player;axis='z'
+Focus|facility1=enemy;facility2=player
+OnPath|facility=tree;
+PlaceAroundPosition|facility=enemy;position=(0,0,0);radius=15
+PlaceInRange|facility=cover;min_pos=(-10,0,-10);max_pos=(10,0,10)
+";
+
 
         if (string.IsNullOrEmpty(gldlCode))
             Debug.LogError("[ChunkSpawn] Failed to generate GLDL code!");
@@ -147,9 +169,12 @@ public class ChunkSpawner : MonoBehaviour
         {
             Log($"[ChunkSpawn] Step 4: Running optimization ({optimizer.GetType().Name})");
 
+            state.ResetMetricEvaluations();
+            Stopwatch stopwatch = Stopwatch.StartNew();
             yield return StartCoroutine(optimizer.Optimize(state, bestState));
+            stopwatch.Stop();
 
-            Log($"[ChunkSpawn] Optimization Complete! Final Metric: {bestState.TotalMetric:F2}");
+            Log($"[ChunkSpawn] Optimization Complete! BestMetric={bestState.TotalMetric:F2}, Evaluations={state.MetricEvaluations}, Time={stopwatch.ElapsedMilliseconds} ms");
         }
         else
         {

@@ -9,6 +9,7 @@ using Optimization.SparsityMetric;
 using UnityEngine;
 using UnityEngine.Assertions;
 using UnityEngine.Profiling;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Optimization
 {
@@ -37,6 +38,7 @@ namespace Optimization
         public Path Path { get; private set; }
         
         public float TotalMetric { get; private set; }
+        public int MetricEvaluations { get; private set; }
 
         public void Init(Bounds bounds, Path path)
         {
@@ -45,6 +47,7 @@ namespace Optimization
             Bounds = bounds;
             _positionDelta = Bounds.size * 0.02f;
             Path = path;
+            MetricEvaluations = 0;
         }
 
         public void AddConstraint(Constraint constraint)
@@ -77,8 +80,20 @@ namespace Optimization
             return result;
         }
 
+        public void ResetMetricEvaluations()
+        {
+            MetricEvaluations = 0;
+        }
+
         public void CalculateTotalMetric(MetricWeight weight)
         {
+            if (weight == null)
+            {
+                Debug.LogError("[LevelState] MetricWeight is null. Please assign an Optimization Metric Weight asset.");
+                return;
+            }
+            MetricEvaluations++;
+            Stopwatch stopwatch = Stopwatch.StartNew();
             TotalMetric = 0f;
 
 #if PROFILER_LEVEL_STATE
@@ -108,6 +123,8 @@ namespace Optimization
             }
             
             TotalMetric = _spatialPenalty * weight.spatialPenalty + _clusterDegree * weight.clusterDegree + _sparsity * weight.sparsity;
+            stopwatch.Stop();
+            Debug.Log($"[LevelState] CalculateTotalMetric took {stopwatch.ElapsedMilliseconds} ms (TotalMetric: {TotalMetric:F2})");
         }
 
         public void MoveNext()

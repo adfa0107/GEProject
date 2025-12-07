@@ -35,6 +35,11 @@ namespace Optimization
 
         public override IEnumerator Optimize(LevelState initialState, LevelStateMemory bestState)
         {
+            if (metricWeight == null)
+            {
+                Debug.LogError("[GreedyLocalSearch] MetricWeight is not assigned on the optimizer.");
+                yield break;
+            }
             _frameIteration = 0;
             _totalIteration = 0;
             

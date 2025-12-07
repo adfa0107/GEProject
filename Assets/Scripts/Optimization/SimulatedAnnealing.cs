@@ -19,6 +19,11 @@ namespace Optimization
 
         public override IEnumerator Optimize(LevelState state, LevelStateMemory bestState)
         {
+            if (metricWeight == null)
+            {
+                Debug.LogError("[SA] MetricWeight is not assigned on the optimizer.");
+                yield break;
+            }
             LevelStateMemory currentState = new LevelStateMemory();
             
             state.CalculateTotalMetric(metricWeight);
