@@ -22,7 +22,6 @@ namespace Optimization
         private readonly Dictionary<string, List<FacilityGhost>> _nameCache = new Dictionary<string, List<FacilityGhost>>();
         private readonly List<GhostTransformMemory> _transformMemories = new List<GhostTransformMemory>();
         
-        private bool _bIsPositionChanged = false;
         private bool _bCanMovePrev = false;
         private float _spatialPenalty = 0f;
         private float _clusterDegree = 0f;
@@ -41,7 +40,6 @@ namespace Optimization
         public void Init(Bounds bounds, Path path)
         {
             _delaunayTriangulation.Initialize(bounds);
-            _bIsPositionChanged = true;
             Bounds = bounds;
             _positionDelta = Bounds.size * 0.02f;
             Path = path;
@@ -88,24 +86,21 @@ namespace Optimization
 #if PROFILER_LEVEL_STATE
             Profiler.EndSample();
 #endif
-            if (_bIsPositionChanged)
-            {
+            
 #if PROFILER_LEVEL_STATE
-                Profiler.BeginSample("CalculateClusterDegree");
+            Profiler.BeginSample("CalculateClusterDegree");
 #endif
-                CalculateClusterDegree();
+            CalculateClusterDegree();
 #if PROFILER_LEVEL_STATE
-                Profiler.EndSample();
+            Profiler.EndSample();
 #endif
 #if PROFILER_LEVEL_STATE
-                Profiler.BeginSample("CalculateSparsity");
+            Profiler.BeginSample("CalculateSparsity");
 #endif
-                CalculateSparsity();
+            CalculateSparsity();
 #if PROFILER_LEVEL_STATE
-                Profiler.EndSample();
+            Profiler.EndSample();
 #endif
-                _bIsPositionChanged = false;
-            }
             
             TotalMetric = _spatialPenalty * weight.spatialPenalty + _clusterDegree * weight.clusterDegree + _sparsity * weight.sparsity;
         }
@@ -120,7 +115,6 @@ namespace Optimization
             switch (changeType)
             {
                 case 0: // 위치 변경
-                    _bIsPositionChanged = true;
                     ghost.Position += new Vector3(Random.Range(-_positionDelta.x, _positionDelta.x), 0, Random.Range(-_positionDelta.z, _positionDelta.z));
                     ghost.Position = new Vector3
                     {
