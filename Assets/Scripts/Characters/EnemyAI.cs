@@ -5,7 +5,7 @@ using UnityEngine.AI;
 public class EnemyAI : MonoBehaviour
 {
     public float sightRange = 10f;
-    public float attackRange = 1.5f;
+    public float attackRange = 10.0f;
     public int damage = 10;
     public float attackCooldown = 1f;
 
@@ -18,6 +18,7 @@ public class EnemyAI : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         anim = GetComponent<Animator>();
+        agent.stoppingDistance = attackRange;
     }
 
     void Start()
@@ -35,21 +36,32 @@ public class EnemyAI : MonoBehaviour
 
         if (dist > sightRange)
         {
-            // 플레이어 안 보이면 멈추거나 패트롤로 바꿔도 됨
             agent.isStopped = true;
+            agent.ResetPath();
             anim.SetBool("IsRun", false);
             return;
         }
 
-        agent.isStopped = false;
-        agent.SetDestination(target.position);
-        anim.SetBool("IsRun", true);
+        bool inAttackRange = dist <= attackRange;
+        agent.isStopped = inAttackRange;
 
-        if (dist <= attackRange && Time.time - lastAttackTime > attackCooldown)
+        if (!inAttackRange)
         {
-            lastAttackTime = Time.time;
+            agent.SetDestination(target.position);
+            anim.SetBool("IsRun", true);
+        }
+        else
+        {
+            // Stop any residual movement so the agent does not push into the player collider.
+            agent.ResetPath();
+            agent.velocity = Vector3.zero;
+
             anim.SetBool("IsRun", false);
-            Attack();
+            if (Time.time - lastAttackTime > attackCooldown)
+            {
+                lastAttackTime = Time.time;
+                Attack();
+            }
         }
     }
 
