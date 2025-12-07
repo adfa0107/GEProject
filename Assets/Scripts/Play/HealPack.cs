@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 public class HealPack : MonoBehaviour
 {
     [Header("Heal Settings")]
     [Tooltip("회복할 체력의 양")]
-    public float healAmount = 20f;
+    public int healAmount = 20;
 
     [Header("Effect (Optional)")]
     [Tooltip("회복 시 재생할 소리 (없으면 비워두세요)")]
@@ -19,7 +20,7 @@ public class HealPack : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             // 플레이어 오브젝트에서 PlayerHealth 컴포넌트를 가져옴
-            PlayerHealth playerHealth = other.GetComponent<PlayerHealth>();
+            Health playerHealth = other.GetComponent<Health>();
 
             if (playerHealth != null)
             {
@@ -27,7 +28,7 @@ public class HealPack : MonoBehaviour
                 // if (playerHealth.currentHealth < playerHealth.maxHealth)
 
                 // 체력 회복 함수 호출
-                playerHealth.Heal(healAmount);
+                playerHealth.HealHP(healAmount);
 
                 // (선택) 소리 재생
                 if (pickupSound != null)
