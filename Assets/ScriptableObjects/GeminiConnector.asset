@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6b3f3b49ca2af542b0ccff519dbc788, type: 3}
   m_Name: GeminiConnector
   m_EditorClassIdentifier: 
-  apiKey: AIzaSyAdmJooFH_TJPYx0qq5Mla3xk958oRGBwU
+  apiKey: AIzaSyB2Ler1DscFwEeOQa8fNpx68HNLys11m7E
   model: gemini-2.5-flash
   generationConfig:
     temperature: 0.7

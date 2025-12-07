@@ -13,24 +13,24 @@ MonoBehaviour:
   m_Name: PathTestFacilityDatabase 1
   m_EditorClassIdentifier: 
   facilityPrefabs:
-  - facilityType: enemy
+  - name: enemy
     tags:
     - enemy
-    prefab: {fileID: 1949316011024208, guid: 4d938e8e77c563f408b95e12f3b03146, type: 3}
-  - facilityType: item
+    prefab: {fileID: 8631879680106312771, guid: 97fab25b895b02d4f8b0534d6a7d724f, type: 3}
+  - name: item
     tags:
     - item
     - first_aid
     prefab: {fileID: 2365309957595569878, guid: 89b01cbf8140db24ca21a1c438f43b5c, type: 3}
-  - facilityType: obstacle
+  - name: obstacle
     tags:
     - obstacle
     prefab: {fileID: 1622143364611700, guid: 1ecade4a1e0e6bc4f9c2fb095cb6506d, type: 3}
-  - facilityType: tree
+  - name: tree
     tags:
     - tree
     prefab: {fileID: 137650, guid: 826b6a0b570e8460990010fa615b5a2a, type: 3}
-  - facilityType: key
+  - name: key
     tags:
     - key
     prefab: {fileID: 100000, guid: bb0ce4a966b8b4c488d9904a6636b8a5, type: 3}

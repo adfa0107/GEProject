@@ -273,7 +273,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   metricWeight: {fileID: 11400000, guid: e331dcc0326678c4baba886efa1276fc, type: 2}
-  maxOptimizationIterations: 100
+  maxOptimizationIterations: 50
   maxIterationsPerFrame: 1
   initialTemperature: 100
   coolingRate: 0.995
@@ -387,7 +387,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 031f45d7ede785c44930f69b31d5fa4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  facilityDatabase: {fileID: 11400000, guid: deef959f2e6965041b79966d1398e4da, type: 2}
+  facilityDatabase: {fileID: 11400000, guid: 55ee30721d319f54f864232ff1f4860f, type: 2}
   basicCube: {fileID: 2365309957595569878, guid: f7150fc1ee044fa4687fb26bc80bdf89, type: 3}
   levelParent: {fileID: 1030337035}
   useObjectPooling: 0
@@ -806,6 +806,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 2138974378}
   offset: {x: 0, y: 10, z: -10}
+--- !u!1 &989262951 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5938353790275529871, guid: ce82b943136d34a45bc2e1d400058c4b, type: 3}
+  m_PrefabInstance: {fileID: 461748094}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1030337034
 GameObject:
   m_ObjectHideFlags: 0
@@ -1164,7 +1169,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7efb1fdd20d8da3439e66909706580b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  userPrompt: Create a haunted hospital level.
+  userPrompt: Create map with trees. enemys, obstacles, items. at least 100 trees.
+    No trees on path.
   spawnHeight: 0
   llmConnector: {fileID: 11400000, guid: eff14f832adbd8641a59aca8ead536b7, type: 2}
   optimizer: {fileID: 172450824}
@@ -1223,7 +1229,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chunkSize: 30
   chunkLoadRadius: 2
-  player: {fileID: 289619746}
+  player: {fileID: 989262951}
   testPlane: {fileID: 5809015598086068683, guid: 23d94d25633c80b4a86967cea556a216, type: 3}
   chunkSpwnr: {fileID: 1811244496}
 --- !u!114 &1965701666
