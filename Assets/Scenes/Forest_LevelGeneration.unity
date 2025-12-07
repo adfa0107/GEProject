@@ -217,13 +217,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ea34e328553f9c418828724835fc879, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  facilityType: 
-  tags:
-  - enemy
-  - item
-  - obstacle
-  - tree
-  facilityId: 0
   showGizmos: 1
   gizmoColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
 --- !u!4 &576550943
@@ -381,14 +374,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   userPrompt: Create map with trees. enemys, obstacles, items. at least 1000 trees.
     No trees on path.
-  levelBounds: {x: 50, y: 10, z: 50}
-  llmConnector: {fileID: 11400000, guid: 5ac012c0c95b5244791c92ea33c869e3, type: 2}
+  levelBounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 25, y: 0, z: 25}
+  pathThreshold: 0
+  pathScale: 0
+  llmConnector: {fileID: 11400000, guid: eff14f832adbd8641a59aca8ead536b7, type: 2}
   optimizer: {fileID: 1152068039}
   facilitySpawner: {fileID: 576550941}
-  pathGenerator: {fileID: 476356650}
   enableOptimization: 1
-  showDebugLogs: 1
-  enableTimeLog: 1
+  plainRenderer: {fileID: 1277019432}
 --- !u!1 &963194225
 GameObject:
   m_ObjectHideFlags: 0
@@ -542,13 +537,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d00ed1226b4ecb49aa0e4687d13d048, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  metricCalculator: {fileID: 11400000, guid: 8c7f125a86503754e9a38274d347f1f3, type: 2}
+  metricWeight: {fileID: 11400000, guid: e331dcc0326678c4baba886efa1276fc, type: 2}
   maxOptimizationIterations: 100
+  maxIterationsPerFrame: 1
   initialTemperature: 100
   coolingRate: 0.995
   minTemperature: 0.1
   iterationsPerTemperature: 100
-  maxIterationsPerFrame: 1
 --- !u!4 &1152068040
 Transform:
   m_ObjectHideFlags: 0
@@ -576,6 +571,7 @@ GameObject:
   - component: {fileID: 1277019433}
   - component: {fileID: 1277019432}
   - component: {fileID: 1277019431}
+  - component: {fileID: 1277019434}
   m_Layer: 0
   m_Name: Ground
   m_TagString: Untagged
@@ -670,6 +666,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1277019429}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1277019434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1277019429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_AgentTypeID: 0
+  m_CollectObjects: 0
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_UseGeometry: 0
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.16666667
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 0}
+  m_BuildHeightMesh: 0
 --- !u!1 &2070351820
 GameObject:
   m_ObjectHideFlags: 0

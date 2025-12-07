@@ -126,10 +126,11 @@ namespace Core
                     case PredefinedFacility predefinedFacility:
                         state.AddPredefinedFacility(predefinedFacility);
                         break;
-                    case OnPath onPath:
-                        _notOnPathFacilities.Add(onPath.facilityName);
-                        break;
+                    //case OnPath onPath:
+                    //    _notOnPathFacilities.Add(onPath.facilityName);
+                    //    break;
                     default:
+                        Debug.Log("[LvlGenManager : Add Constraint!");
                         state.AddConstraint(constraint);
                         break;
                 }

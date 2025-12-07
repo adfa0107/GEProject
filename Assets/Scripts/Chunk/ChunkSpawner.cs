@@ -132,9 +132,9 @@ public class ChunkSpawner : MonoBehaviour
                 case PredefinedFacility predefinedFacility:
                     state.AddPredefinedFacility(predefinedFacility);
                     break;
-                case OnPath onPath:
-                    _notOnPathFacilities.Add(onPath.facilityName);
-                    break;
+                //case OnPath onPath:
+                //    _notOnPathFacilities.Add(onPath.facilityName);
+                //    break;
                 default:
                     state.AddConstraint(constraint);
                     break;

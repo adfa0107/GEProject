@@ -84,7 +84,7 @@ namespace Facilities
             Debug.Log($"[Spawner] Successfully spawned {_spawnedObjects.Count} objects");
 
             // NavMesh 재구성
-            RebuildNavMesh();
+            //RebuildNavMesh();
 
             // 라이팅 설정
             if (autoSetupLighting)

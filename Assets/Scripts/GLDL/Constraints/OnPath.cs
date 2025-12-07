@@ -52,7 +52,8 @@ namespace GLDL.Constraints
                 // 길 위에 있을 때 페널티를 부여해야 함.
                 if (state.Path.IsOnPath(facility.Position))
                 {
-                    penalty += 1000f; // 강력한 페널티 (길 위에 있지 마라!)
+                    Debug.Log($"🚨 [OnPath] HIT! Tree on Path. Penalty Applied!");
+                    penalty += 9999999999f; // 강력한 페널티 (길 위에 있지 마라!)
                 }
             }
             return penalty;

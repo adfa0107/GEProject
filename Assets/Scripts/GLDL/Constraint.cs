@@ -94,6 +94,8 @@ namespace GLDL
                     constraint = new PlaceInRange();
                     break;
                 case "OnPath":
+                    constraint = new OnPath(facilityName);
+                    break;
                 case "NotOnPath":    // <--- LLM이 혹시 이걸로 줄 수도 있으니 같이 처리
                     constraint = new OnPath(facilityName);
                     break;
