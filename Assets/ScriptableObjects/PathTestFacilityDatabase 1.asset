@@ -30,3 +30,7 @@ MonoBehaviour:
     tags:
     - tree
     prefab: {fileID: 137650, guid: 826b6a0b570e8460990010fa615b5a2a, type: 3}
+  - facilityType: key
+    tags:
+    - key
+    prefab: {fileID: 100000, guid: bb0ce4a966b8b4c488d9904a6636b8a5, type: 3}
