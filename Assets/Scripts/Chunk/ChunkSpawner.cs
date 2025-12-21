@@ -7,6 +7,7 @@ using LLM;
 using Optimization;
 using Facilities;
 using Core;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 // Class that spawns a chunk at the received coord
 public class ChunkSpawner : MonoBehaviour
@@ -57,6 +58,8 @@ public class ChunkSpawner : MonoBehaviour
         if (facilitySpawner == null)
             facilitySpawner = FindObjectOfType<FacilitySpawner>();
 
+        Random.InitState(42);
+
         // Path Setting
         _path.Init(pathThreshold, pathScale);
         _path.SetColor(pathColor, groundColor);
@@ -68,11 +71,19 @@ public class ChunkSpawner : MonoBehaviour
 
     async void Start()
     {
+        /*
         Log("[ChunkSpawn] ========== Starting Level Generation ==========");
         Log($"[ChunkSpawn] Step 1: Generating GLDL from prompt: '{userPrompt}'");
         string gldlCode = await llmConnector.GetResponse(
             PromptBuilder.BuildSystemPrompt(userPrompt, facilitySpawner.GetFacilityDatabase())
         );
+        */
+
+        string gldlCode = @"tree = NewFacility|count=10;tags=['vegetation'];dimensions=(1,5,1)
+enemy = NewFacility|count=3;tags=['enemy'];dimensions=(1,2,1)
+obstacle = NewFacility|count=5;tags=['cover'];dimensions=(2,1,2)
+item = NewFacility|count=2;tags=['collectible'];dimensions=(0.5,0.5,0.5)
+OnPath|facilityName=tree";
 
         if (string.IsNullOrEmpty(gldlCode))
             Debug.LogError("[ChunkSpawn] Failed to generate GLDL code!");
@@ -99,6 +110,7 @@ public class ChunkSpawner : MonoBehaviour
 
     public IEnumerator GenerateLevel(Vector2Int targetPos)
     {
+        Stopwatch totalStopwatch = Stopwatch.StartNew();
         Log("[ChunkSpawn] ========== Awaiting for Cons Gen ==========");
 
         yield return new WaitUntil(() => isGldlReady);
@@ -160,7 +172,8 @@ public class ChunkSpawner : MonoBehaviour
         Log("[ChunkSpawn] Step 5: Spawning facilities in Unity scene");
         facilitySpawner.SpawnFacilities(bestState);
 
-        Log("[ChunkSpawn] ========== Level Generation Complete! ==========");
+        totalStopwatch.Stop();
+        Log($"[ChunkSpawn] ========== Level Generation Complete! Metric={bestState.TotalMetric:F2}, Time={totalStopwatch.ElapsedMilliseconds} ms ==========");
     }
 
     private void Log(string message)
