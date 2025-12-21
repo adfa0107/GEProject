@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0385ab93710d4689925e10fa50d8af4b, type: 3}
+  m_Name: MetricWeight
+  m_EditorClassIdentifier: 
+  overlap: 0
+  bounds: 0
+  near: 0
+  far: 0
+  canSee: 0
+  spatialPenalty: 1
+  clusterDegree: 100
+  sparsity: 500

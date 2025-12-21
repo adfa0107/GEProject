@@ -1,8 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
-
+/*
 /// <summary>
-/// ·¹º§ ÇÃ·¹ÀÌ °¡´É¼º Å×½ºÆ®
+/// ë ˆë²¨ í”Œë ˆì´ ê°€ëŠ¥ì„± í…ŒìŠ¤íŠ¸
 /// </summary>
 public class PlayabilityTester : MonoBehaviour
 {
@@ -33,14 +33,14 @@ public class PlayabilityTester : MonoBehaviour
         elapsedTime = 0f;
         isTestRunning = true;
 
-        // AI ¿¡ÀÌÀüÆ® »ı¼º
+        // AI ì—ì´ì „íŠ¸ ìƒì„±
         for (int i = 0; i < numberOfAgents; i++)
         {
             AIAgent agent = Instantiate(agentPrefab, spawnPosition + Vector3.right * i, Quaternion.identity);
             agent.name = $"TestAgent_{i}";
             testAgents.Add(agent);
 
-            // Ãâ±¸·Î ÀÌµ¿ÇÏµµ·Ï ¼³Á¤
+            // ì¶œêµ¬ë¡œ ì´ë™í•˜ë„ë¡ ì„¤ì •
             if (exitPoint != null)
             {
                 agent.SetTarget(exitPoint);
@@ -74,7 +74,7 @@ public class PlayabilityTester : MonoBehaviour
                      $"Distance={result.totalDistance:F2}, Time={result.timeSpent:F2}s, Exit={result.reachedExit}");
         }
 
-        // Å×½ºÆ® ¿¡ÀÌÀüÆ® Á¤¸®
+        // í…ŒìŠ¤íŠ¸ ì—ì´ì „íŠ¸ ì •ë¦¬
         foreach (var agent in testAgents)
         {
             Destroy(agent.gameObject);
@@ -82,3 +82,4 @@ public class PlayabilityTester : MonoBehaviour
         testAgents.Clear();
     }
 }
+*/

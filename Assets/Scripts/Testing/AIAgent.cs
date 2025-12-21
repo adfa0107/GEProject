@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.AI;
-
+/*
 /// <summary>
-/// AI ¿¡ÀÌÀüÆ® (·¹º§ ÇÃ·¹ÀÌ Å×½ºÆ®¿ë)
+/// AI ì—ì´ì „íŠ¸ (ë ˆë²¨ í”Œë ˆì´ í…ŒìŠ¤íŠ¸ìš©)
 /// </summary>
 public class AIAgent : MonoBehaviour
 {
@@ -110,3 +110,4 @@ public class PlayabilityResult
     public float timeSpent;
     public bool reachedExit;
 }
+*/

@@ -1,223 +1,181 @@
 using System.Collections.Generic;
-using UnityEngine.AI;  // ¡ç ÀÌ ¶óÀÎ Ãß°¡ ÇÊ¼ö!
-using UnityEngine;
+using Optimization;
 using Unity.AI.Navigation;
+using UnityEngine;
 
-/// <summary>
-/// ÃÖÀûÈ­µÈ ·¹º§À» Unity ¾À¿¡ ¹èÄ¡
-/// </summary>
-public class FacilitySpawner : MonoBehaviour
+namespace Facilities
 {
-    [Header("Prefab Database")]
-    [SerializeField] private FacilityDatabase facilityDatabase;
-
-    [Header("Spawn Settings")]
-    [SerializeField] private Transform levelParent;
-    [SerializeField] private bool useObjectPooling = false;
-
-    [Header("Lighting")]
-    [SerializeField] private Light sceneLight;
-    [SerializeField] private bool autoSetupLighting = true;
-
-    private List<GameObject> spawnedObjects = new List<GameObject>();
-    /*
-    void Awake()
+    /// <summary>
+    /// ìµœì í™”ëœ ë ˆë²¨ì„ Unity ì”¬ì— ë°°ì¹˜
+    /// </summary>
+    public class FacilitySpawner : MonoBehaviour
     {
-        if (levelParent == null)
+        [Header("Prefab Database")]
+        [SerializeField] private FacilityDatabase facilityDatabase;
+        [SerializeField] private GameObject basicCube;
+
+        [Header("Spawn Settings")]
+        [SerializeField] private Transform levelParent;
+        [SerializeField] private bool useObjectPooling = false;
+
+        [Header("Lighting")]
+        [SerializeField] private Light sceneLight;
+        [SerializeField] private bool autoSetupLighting = true;
+
+        private readonly List<GameObject> _spawnedObjects = new List<GameObject>();
+
+        private void Awake()
         {
-            GameObject levelContainer = new GameObject("Level");
-            levelParent = levelContainer.transform;
+            if (levelParent == null)
+            {
+                GameObject levelContainer = new GameObject("Level");
+                levelParent = levelContainer.transform;
+            }
         }
-    }
 
-    public void SpawnFacilities(LevelState levelState)
-    {
-        ClearLevel();
-
-        Debug.Log($"[Spawner] Spawning {levelState.facilities.Count} facilities...");
-
-        // FacilityDatabase ¾ø¾îµµ ÀÛµ¿ÇÏµµ·Ï
-        foreach (var facility in levelState.facilities)
+        public void SpawnFacilities(LevelStateMemory levelState)
         {
-            GameObject prefab = null;
+            //ClearLevel();
 
-            // FacilityDatabase°¡ ÀÖÀ¸¸é »ç¿ë
+            Debug.Log($"[Spawner] Spawning {levelState.Ghosts.Count} facilities...");
+
+            foreach (var facility in levelState.Ghosts)
+            {
+                // 1. Databaseì—ì„œ ì§ì ‘ ì°¾ê¸°
+                GameObject prefab = null;
+                if (facilityDatabase is not null)
+                {
+                    prefab = facilityDatabase.GetPrefabByType(facility.name, facility.tags);
+                }
+
+                // 2. ì°¾ì§€ ëª»í–ˆìœ¼ë©´ íƒœê·¸ ê¸°ë°˜ìœ¼ë¡œ ì°¾ê¸°
+                if (prefab is null && facility.tags is not null)
+                {
+                    if (facility.tags.Contains("enemy"))
+                        prefab = facilityDatabase?.GetPrefabByType("enemy", facility.tags);
+                    else if (facility.tags.Contains("item"))
+                        prefab = facilityDatabase?.GetPrefabByType("item", facility.tags);
+                    else if (facility.tags.Contains("obstacle") || facility.tags.Contains("room") || facility.tags.Contains("hallway"))
+                        prefab = facilityDatabase?.GetPrefabByType("obstacle", facility.tags);
+                }
+
+                // 3. ê·¸ë˜ë„ ì—†ìœ¼ë©´ ê¸°ë³¸ íë¸Œ
+                if (prefab is null)
+                {
+                    Debug.LogWarning($"[Spawner] Prefab not found for {facility.name}, creating basic cube");
+                    prefab = basicCube;
+                }
+
+                GameObject instance = Instantiate(prefab, facility.Position, facility.rotation, levelParent);
+                instance.name = $"{facility.name}";
+
+                // Facility ì»´í¬ë„ŒíŠ¸ ì„¤ì •
+                Facility facilityComponent = instance.GetComponent<Facility>();
+                if (facilityComponent is null)
+                {
+                    facilityComponent = instance.AddComponent<Facility>();
+                }
+
+                facilityComponent.Initialize(facility);
+
+                _spawnedObjects.Add(instance);
+            }
+
+            Debug.Log($"[Spawner] Successfully spawned {_spawnedObjects.Count} objects");
+
+            // NavMesh ì¬êµ¬ì„±
+            //RebuildNavMesh();
+
+            // ë¼ì´íŒ… ì„¤ì •
+            if (autoSetupLighting)
+            {
+                SetupLighting();
+            }
+        }
+
+
+        private GameObject CreateBasicFacilityPrefab(FacilityGhost facility)
+        {
+            // Databaseì—ì„œ ë‹¤ì‹œ í•œ ë²ˆ ì‹œë„
             if (facilityDatabase != null)
             {
-                prefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
+                GameObject dbPrefab = facilityDatabase.GetPrefabByType(facility.name, facility.tags);
+                if (dbPrefab != null)
+                {
+                    return dbPrefab;
+                }
             }
 
-            // ¾øÀ¸¸é ±âº» Å¥ºê »ı¼º
-            if (prefab == null)
+            // ë””ë²„ê·¸: ì™œ ì•ˆ ì°¾ì•„ì§€ëŠ”ì§€ í™•ì¸
+            Debug.LogWarning($"[Spawner] Prefab not found for {facility.name} with tags {string.Join(",", facility.tags)}");
+
+            // ï¿½×·ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½âº» Å¥ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+            GameObject basicCube = new GameObject("__basicCube");
+
+            MeshFilter meshFilter = basicCube.AddComponent<MeshFilter>();
+            meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+
+            MeshRenderer meshRenderer = basicCube.AddComponent<MeshRenderer>();
+            Material material = new Material(Shader.Find("Standard"));
+
+            if (facility.tags.Contains("enemy"))
+                material.color = Color.red;
+            else if (facility.tags.Contains("item"))
+                material.color = Color.green;
+            else if (facility.tags.Contains("obstacle"))
+                material.color = Color.gray;
+            else
+                material.color = Color.white;
+
+            meshRenderer.material = material;
+            basicCube.AddComponent<BoxCollider>();
+
+            return basicCube;
+        }
+
+        private void ClearLevel()
+        {
+            foreach (var obj in _spawnedObjects)
             {
-                prefab = CreateBasicFacilityPrefab(facility);
+                Destroy(obj);
             }
 
-            GameObject instance = Instantiate(prefab, facility.position, facility.rotation, levelParent);
-            instance.name = $"{facility.facilityType}_{facility.id}";
-            instance.transform.localScale = facility.dimensions;
+            _spawnedObjects.Clear();
+        }
 
-            Facility facilityComponent = instance.GetComponent<Facility>();
-            if (facilityComponent == null)
+        private void RebuildNavMesh()
+        {
+            // NavMeshSurface ì°¾ê¸°
+            NavMeshSurface navMeshSurface = FindObjectOfType<NavMeshSurface>();
+
+            if (navMeshSurface != null)
             {
-                facilityComponent = instance.AddComponent<Facility>();
+                navMeshSurface.BuildNavMesh();
+                Debug.Log("[Spawner] NavMesh rebuilt successfully");
             }
-
-            facilityComponent.Initialize(facility);
-
-            spawnedObjects.Add(instance);
-        }
-
-        Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
-    }
-    */
-    void Awake()
-    {
-        if (levelParent == null)
-        {
-            GameObject levelContainer = new GameObject("Level");
-            levelParent = levelContainer.transform;
-        }
-    }
-
-    public void SpawnFacilities(LevelState levelState)
-    {
-        ClearLevel();
-
-        Debug.Log($"[Spawner] Spawning {levelState.facilities.Count} facilities...");
-
-        foreach (var facility in levelState.facilities)
-        {
-            // 1. Database¿¡¼­ Á÷Á¢ Ã£±â
-            GameObject prefab = null;
-            if (facilityDatabase != null)
+            else
             {
-                prefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
+                Debug.LogWarning("[Spawner] No NavMeshSurface found in scene. Please add one manually.");
             }
+        }
 
-            // 2. Ã£Áö ¸øÇßÀ¸¸é ÅÂ±× ±â¹İÀ¸·Î Ã£±â
-            if (prefab == null)
+        private void SetupLighting()
+        {
+            if (sceneLight == null)
             {
-                if (facility.tags.Contains("enemy"))
-                    prefab = facilityDatabase?.GetPrefabByType("enemy", facility.tags);
-                else if (facility.tags.Contains("item"))
-                    prefab = facilityDatabase?.GetPrefabByType("item", facility.tags);
-                else if (facility.tags.Contains("obstacle") || facility.tags.Contains("room") || facility.tags.Contains("hallway"))
-                    prefab = facilityDatabase?.GetPrefabByType("obstacle", facility.tags);
+                GameObject lightObject = new GameObject("Directional Light");
+                sceneLight = lightObject.AddComponent<Light>();
+                lightObject.transform.parent = levelParent;
             }
 
-            // 3. ±×·¡µµ ¾øÀ¸¸é ±âº» Å¥ºê
-            if (prefab == null)
-            {
-                Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType}, creating basic cube");
-                prefab = CreateBasicFacilityPrefab(facility);
-            }
-
-            GameObject instance = Instantiate(prefab, facility.position, facility.rotation, levelParent);
-            instance.name = $"{facility.facilityType}_{facility.id}";
-            instance.transform.localScale = facility.dimensions;
-
-            // Facility ÄÄÆ÷³ÍÆ® ¼³Á¤
-            Facility facilityComponent = instance.GetComponent<Facility>();
-            if (facilityComponent == null)
-            {
-                facilityComponent = instance.AddComponent<Facility>();
-            }
-
-            facilityComponent.Initialize(facility);
-
-            spawnedObjects.Add(instance);
+            sceneLight.type = LightType.Directional;
+            sceneLight.intensity = 1.0f;
+            sceneLight.transform.rotation = Quaternion.Euler(50, -30, 0);
         }
 
-        Debug.Log($"[Spawner] Successfully spawned {spawnedObjects.Count} objects");
-
-        // NavMesh Àç±¸¼º
-        RebuildNavMesh();
-
-        // ¶óÀÌÆÃ ¼³Á¤
-        if (autoSetupLighting)
+        public FacilityDatabase GetFacilityDatabase()
         {
-            SetupLighting();
+            return facilityDatabase;
         }
-    }
-
-
-    private GameObject CreateBasicFacilityPrefab(FacilityInstance facility)
-    {
-        // Database¿¡¼­ ´Ù½Ã ÇÑ ¹ø ½Ãµµ
-        if (facilityDatabase != null)
-        {
-            GameObject dbPrefab = facilityDatabase.GetPrefabByType(facility.facilityType, facility.tags);
-            if (dbPrefab != null)
-            {
-                return dbPrefab;
-            }
-        }
-
-        // µğ¹ö±×: ¿Ö ¾È Ã£¾ÆÁö´ÂÁö È®ÀÎ
-        Debug.LogWarning($"[Spawner] Prefab not found for {facility.facilityType} with tags {string.Join(",", facility.tags)}");
-
-        // ±×·¡µµ ¾øÀ¸¸é ±âº» Å¥ºê »ı¼º
-        GameObject basicCube = new GameObject(facility.facilityType);
-
-        MeshFilter meshFilter = basicCube.AddComponent<MeshFilter>();
-        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-
-        MeshRenderer meshRenderer = basicCube.AddComponent<MeshRenderer>();
-        Material material = new Material(Shader.Find("Standard"));
-
-        if (facility.tags.Contains("enemy"))
-            material.color = Color.red;
-        else if (facility.tags.Contains("item"))
-            material.color = Color.green;
-        else if (facility.tags.Contains("obstacle"))
-            material.color = Color.gray;
-        else
-            material.color = Color.white;
-
-        meshRenderer.material = material;
-        basicCube.AddComponent<BoxCollider>();
-
-        return basicCube;
-    }
-
-    private void ClearLevel()
-    {
-        foreach (var obj in spawnedObjects)
-        {
-            Destroy(obj);
-        }
-
-        spawnedObjects.Clear();
-    }
-
-    private void RebuildNavMesh()
-    {
-        // NavMeshSurface Ã£±â
-        NavMeshSurface navMeshSurface = FindObjectOfType<NavMeshSurface>();
-
-        if (navMeshSurface != null)
-        {
-            navMeshSurface.BuildNavMesh();
-            Debug.Log("[Spawner] NavMesh rebuilt successfully");
-        }
-        else
-        {
-            Debug.LogWarning("[Spawner] No NavMeshSurface found in scene. Please add one manually.");
-        }
-    }
-
-    private void SetupLighting()
-    {
-        if (sceneLight == null)
-        {
-            GameObject lightObject = new GameObject("Directional Light");
-            sceneLight = lightObject.AddComponent<Light>();
-            lightObject.transform.parent = levelParent;
-        }
-
-        sceneLight.type = LightType.Directional;
-        sceneLight.intensity = 1.0f;
-        sceneLight.transform.rotation = Quaternion.Euler(50, -30, 0);
     }
 }

@@ -1,31 +1,104 @@
-using UnityEngine;
+using System.Linq;
+using System.Reflection;
 using System.Text;
+using Facilities;
+using GLDL;
+using UnityEngine; // Assuming GLDL.Constraints namespace
 
-public class PromptBuilder : MonoBehaviour
+namespace LLM
 {
-    private string BuildSystemPrompt()
+    public static class PromptBuilder
     {
-        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        public static string BuildSystemPrompt(string userRequest, FacilityDatabase facilityDatabase)
+        {
+            StringBuilder prompt = new StringBuilder();
 
-        sb.AppendLine("You are a game level designer. Generate GLDL code ONLY.");
-        sb.AppendLine();
-        sb.AppendLine("EXAMPLE OUTPUT:");
-        sb.AppendLine("entrance = NewFacility(N=1, T=['door'], dimensions=(1,0.2,2))");
-        sb.AppendLine("enemy = NewFacility(N=3, T=['enemy'], dimensions=(1,1,2))");
-        sb.AppendLine("item = NewFacility(N=5, T=['item'], dimensions=(0.5,0.5,0.5))");
-        sb.AppendLine("Near(enemy, item, 5)");
-        sb.AppendLine();
-        sb.AppendLine("RULES:");
-        sb.AppendLine("1. MUST output facility definitions");
-        sb.AppendLine("2. Use exact format: facility_name = NewFacility(...)");
-        sb.AppendLine("3. No explanations");
-        sb.AppendLine("4. Multiple facilities required");
+            prompt.AppendLine("You are an AI assistant that generates Game Level Description Language (GLDL) code based on user requests.");
+            prompt.AppendLine("GLDL is used to define facilities and their spatial relationships and constraints within a game level.");
+            prompt.AppendLine("Your goal is to translate natural language requests into valid GLDL code.");
+            prompt.AppendLine();
+            prompt.AppendLine("--- GLDL Syntax Guide ---");
+            prompt.AppendLine();
 
-        return sb.ToString();
-    }
+            // Dynamically add constraint definitions
+            prompt.AppendLine("## Constraint Types:");
+            prompt.AppendLine();
+            prompt.Append(GenerateConstraintDefinitions());
+            prompt.AppendLine();
 
-    public string BuildUserPrompt(string userDescription)
-    {
-        return $"Generate GLDL code for: {userDescription}";
+            prompt.AppendLine("--- Example GLDL Code ---");
+            prompt.AppendLine();
+            prompt.AppendLine("player = PredefinedFacility|position=(0,0,0);rotation=(0,0,0)");
+            prompt.AppendLine("enemy = NewFacility|count=5;tags=['enemy','aggressive'];dimensions=(1,1,2)");
+            prompt.AppendLine("cover = NewFacility|count=3;tags=['cover'];dimensions=(2,1,1)");
+            prompt.AppendLine("Near|facility1=player;facility2=enemy;distance=10");
+            prompt.AppendLine("Far|facility1=player;facility2=cover;distance=5");
+            prompt.AppendLine("PlaceByWall|facility=cover");
+            prompt.AppendLine("CanSee|facility1=player;facility2=enemy");
+            prompt.AppendLine("Alignment|facility1=enemy;facility2=player;axis='z'");
+            prompt.AppendLine("Focus|facility1=enemy;facility2=player");
+            prompt.AppendLine("OnPath|facility=tree;");
+            prompt.AppendLine("PlaceAroundPosition|facility=enemy;position=(0,0,0);radius=15");
+            prompt.AppendLine("PlaceInRange|facility=cover;min_pos=(-10,0,-10);max_pos=(10,0,10)");
+            prompt.AppendLine();
+            prompt.AppendLine("--- Instructions ---");
+            prompt.AppendLine("- Do not include any conversational text or explanations.");
+            prompt.AppendLine("- Ensure all facility names used in constraints are either defined with NewFacility or PredefinedFacility.");
+            prompt.AppendLine("- Use appropriate facility names, counts, tags, dimensions, positions, rotations, distances, and axes based on the user's request.");
+            prompt.AppendLine("- If a constraint requires a facility, ensure it is defined first.");
+            prompt.AppendLine("- For dimensions, use dimensions=(width,height,depth).");
+            prompt.AppendLine("- For positions and rotations, use position=(x,y,z), rotation=(x,y,z).");
+            prompt.AppendLine("- If distance is not specified for Near/Far, use default values (Near: 5, Far: 10).");
+            prompt.AppendLine("- If radius is not specified for PlaceAroundPosition, use default value (5).");
+            prompt.AppendLine("- If min_pos/max_pos are not specified for PlaceInRange, use default values (min_pos=(-10,0,-10), max_pos=(10,0,10)).");
+            prompt.AppendLine("- If axis is not specified for Alignment, use default value ('x').");
+            prompt.AppendLine("- If the user asks for something that cannot be expressed in GLDL, respond with an empty GLDL code block.");
+            prompt.AppendLine($"{facilityDatabase.GetFacilityPrompt()}");
+            prompt.AppendLine();
+            prompt.AppendLine("--- User Request ---");
+            prompt.AppendLine(userRequest);
+
+            return prompt.ToString();
+        }
+
+        private static string GenerateConstraintDefinitions()
+        {
+            StringBuilder definitions = new StringBuilder();
+            Assembly assembly = Assembly.GetExecutingAssembly(); // Or Assembly.GetAssembly(typeof(Constraint));
+
+            // Find all types that inherit from GLDL.Constraints.Constraint
+            var constraintTypes = assembly.GetTypes()
+                                          .Where(type => type.IsClass && !type.IsAbstract && type.IsSubclassOf(typeof(Constraint)))
+                                          .OrderBy(type => type.Name);
+
+            foreach (var type in constraintTypes)
+            {
+                definitions.AppendLine($"### {type.Name}:");
+                
+                // Extract summary from custom attribute
+                string summary = type.GetCustomAttribute<GLDLDescriptionAttribute>()?.Description ?? "";
+                if (!string.IsNullOrEmpty(summary))
+                {
+                    definitions.AppendLine($"- Description: {summary.Trim()}");
+                }
+
+                // List properties
+                var properties = type.GetFields(BindingFlags.Public | BindingFlags.Instance)
+                                     .Where(field => !field.IsDefined(typeof(HideInInspector))) // Optional: hide Unity-specific fields
+                                     .OrderBy(field => field.Name);
+
+                if (properties.Any())
+                {
+                    definitions.AppendLine("  - Parameters:");
+                    foreach (var prop in properties)
+                    {
+                        definitions.AppendLine($"    - `{prop.Name}={prop.FieldType.Name}`");
+                    }
+                }
+                definitions.AppendLine();
+            }
+
+            return definitions.ToString();
+        }
     }
 }

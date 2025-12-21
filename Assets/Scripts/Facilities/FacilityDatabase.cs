@@ -1,79 +1,84 @@
-using UnityEngine;
 using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Serialization;
 
-/// <summary>
-/// ½Ã¼³ ÇÁ¸®ÆÕ µ¥ÀÌÅÍº£ÀÌ½º
-/// </summary>
-[CreateAssetMenu(fileName = "FacilityDatabase", menuName = "Game/Facility Database")]
-public class FacilityDatabase : ScriptableObject
+namespace Facilities
 {
-    [System.Serializable]
-    public class FacilityPrefabEntry
+    /// <summary>
+    /// ì‹œì„¤ í”„ë¦¬íŒ¹ ë°ì´í„°ë² ì´ìŠ¤
+    /// </summary>
+    [CreateAssetMenu(fileName = "FacilityDatabase", menuName = "Game/Facility Database")]
+    public class FacilityDatabase : ScriptableObject
     {
-        public string facilityType;
-        public List<string> tags = new List<string>();
-        public GameObject prefab;
-    }
-
-    [SerializeField] private List<FacilityPrefabEntry> facilityPrefabs = new List<FacilityPrefabEntry>();
-
-    public GameObject GetPrefabByType(string facilityType, List<string> tags)
-    {
-        // Á¤È®È÷ ÀÏÄ¡ÇÏ´Â Å¸ÀÔ°ú ÅÂ±× Ã£±â
-        foreach (var entry in facilityPrefabs)
+        [System.Serializable]
+        public class FacilityPrefabEntry
         {
-            if (entry.facilityType == facilityType)
+            [FormerlySerializedAs("facilityType")] public string name;
+            public List<string> tags = new List<string>();
+            public GameObject prefab;
+        }
+
+        [SerializeField] private List<FacilityPrefabEntry> facilityPrefabs = new List<FacilityPrefabEntry>();
+
+        public GameObject GetPrefabByType(string facilityType, HashSet<string> tags)
+        {
+            // ì •í™•íˆ ì¼ì¹˜í•˜ëŠ” íƒ€ì…ê³¼ íƒœê·¸ ì°¾ê¸°
+            foreach (var entry in facilityPrefabs)
             {
-                // ÅÂ±×°¡ Æ÷ÇÔµÇ¾î ÀÖÀ¸¸é ¹İÈ¯
-                bool tagsMatch = true;
-                foreach (var tag in entry.tags)
+                if (entry.name == facilityType)
                 {
-                    if (!tags.Contains(tag))
+                    // íƒœê·¸ê°€ í¬í•¨ë˜ì–´ ìˆìœ¼ë©´ ë°˜í™˜
+                    bool tagsMatch = tags != null;
+                    if (tagsMatch)
                     {
-                        tagsMatch = false;
-                        break;
+                        foreach (var tag in entry.tags)
+                        {
+                            if (!tags.Contains(tag))
+                            {
+                                tagsMatch = false;
+                                break;
+                            }
+                        }
+                    }
+                
+
+                    if (tagsMatch && entry.prefab is not null)
+                    {
+                        return entry.prefab;
                     }
                 }
+            }
 
-                if (tagsMatch && entry.prefab != null)
+            // íƒ€ì…ë§Œ ì¼ì¹˜í•˜ëŠ” ê²ƒ ì°¾ê¸°
+            foreach (var entry in facilityPrefabs)
+            {
+                if (entry.name == facilityType && entry.prefab is not null)
                 {
                     return entry.prefab;
                 }
             }
+
+            return null;
         }
 
-        // Å¸ÀÔ¸¸ ÀÏÄ¡ÇÏ´Â °Í Ã£±â
-        foreach (var entry in facilityPrefabs)
+        public string GetFacilityPrompt()
         {
-            if (entry.facilityType == facilityType && entry.prefab != null)
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.Append($"- Use facility name only ");
+            HashSet<string> names = new HashSet<string>();
+            foreach (var entry in facilityPrefabs)
             {
-                return entry.prefab;
+                if (!names.Contains(entry.name))
+                {
+                    stringBuilder.Append($"{entry.name}, ");
+                    names.Add(entry.name);
+                }
             }
+            
+            stringBuilder.Remove(stringBuilder.Length - 2, 2);
+            
+            return stringBuilder.ToString();
         }
-
-        return null;
-    }
-
-    public void AddFacility(string facilityType, List<string> tags, GameObject prefab)
-    {
-        var entry = new FacilityPrefabEntry
-        {
-            facilityType = facilityType,
-            tags = tags,
-            prefab = prefab
-        };
-
-        facilityPrefabs.Add(entry);
-    }
-
-    public List<string> GetAllFacilityTypes()
-    {
-        List<string> types = new List<string>();
-        foreach (var entry in facilityPrefabs)
-        {
-            if (!types.Contains(entry.facilityType))
-                types.Add(entry.facilityType);
-        }
-        return types;
     }
 }
