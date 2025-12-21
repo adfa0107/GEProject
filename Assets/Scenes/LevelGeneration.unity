@@ -273,8 +273,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   metricWeight: {fileID: 11400000, guid: e331dcc0326678c4baba886efa1276fc, type: 2}
-  maxOptimizationIterations: 50
-  maxIterationsPerFrame: 1
+  maxOptimizationIterations: 5000
+  maxIterationsPerFrame: 200
   initialTemperature: 100
   coolingRate: 0.995
   minTemperature: 0.1
@@ -403,6 +403,58 @@ MonoBehaviour:
   playerSpeed: 10
   mouseSensitivityX: 750
   lockCursor: 1
+--- !u!1 &328404449
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 328404450}
+  - component: {fileID: 328404451}
+  m_Layer: 0
+  m_Name: GreedyLocalSearch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &328404450
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 328404449}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2070351821}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &328404451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 328404449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8448c7c7f5936224fb242db5a5eb824a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  metricWeight: {fileID: 11400000, guid: e331dcc0326678c4baba886efa1276fc, type: 2}
+  maxOptimizationIterations: 5000
+  maxIterationsPerFrame: 200
+  greedyCandidatesPerFacility: 8
+  maxLocalIterations: 10
+  positionStep: 1
+  rotationStepDegrees: 15
+  logDebug: 1
 --- !u!1 &408526005
 GameObject:
   m_ObjectHideFlags: 0
@@ -1032,6 +1084,59 @@ Transform:
   - {fileID: 925491510}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1275079621
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1275079622}
+  - component: {fileID: 1275079623}
+  m_Layer: 0
+  m_Name: GreedySA
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1275079622
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1275079621}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2070351821}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1275079623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1275079621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2bec05d503282440800ecdbd275accd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  metricWeight: {fileID: 11400000, guid: e331dcc0326678c4baba886efa1276fc, type: 2}
+  maxOptimizationIterations: 5000
+  maxIterationsPerFrame: 200
+  greedyCandidatesPerFacility: 8
+  initialTemperature: 30
+  coolingRate: 0.9
+  minTemperature: 0.5
+  iterationsPerTemperature: 20
+  logDebug: 1
 --- !u!1 &1277019429
 GameObject:
   m_ObjectHideFlags: 0
@@ -1674,7 +1779,7 @@ MonoBehaviour:
     No trees on path.
   spawnHeight: 0
   llmConnector: {fileID: 11400000, guid: eff14f832adbd8641a59aca8ead536b7, type: 2}
-  optimizer: {fileID: 172450824}
+  optimizer: {fileID: 1275079623}
   facilitySpawner: {fileID: 453171114}
   enableOptimization: 1
   plainRenderer: {fileID: 1277019432}
@@ -1882,6 +1987,8 @@ Transform:
   - {fileID: 1811244495}
   - {fileID: 453171112}
   - {fileID: 172450823}
+  - {fileID: 328404450}
+  - {fileID: 1275079622}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &2138974378 stripped
